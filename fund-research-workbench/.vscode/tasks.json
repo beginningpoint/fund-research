@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install dependencies",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["install", "--offline=false", "--cache", ".npm-cache"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Start frontend",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "dev"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Build frontend",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": ["run", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$tsc"]
+    }
+  ]
+}

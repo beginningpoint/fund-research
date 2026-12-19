@@ -1,0 +1,102 @@
+body {
+  margin: 0;
+  min-width: 360px;
+  background: #f3f6fb;
+}
+
+.welcome-card {
+  border-top: 3px solid #245caa;
+  background: linear-gradient(120deg, #fff 50%, #edf4ff);
+}
+
+.section-gap {
+  margin-top: 20px;
+}
+
+.metric-value {
+  margin: 12px 0;
+  color: #163b72;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.module-card {
+  height: 100%;
+}
+
+.profile-panel {
+  height: 100%;
+}
+
+.fund-identifier {
+  overflow-wrap: anywhere;
+}
+
+.login-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  background: radial-gradient(ellipse at 0 0, #dce8fb, transparent 55%), #f0f4fa;
+}
+.login-shell {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: 100%;
+  max-width: 1160px;
+  min-height: 690px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px #18375e16;
+}
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px;
+  color: #fff;
+  background: radial-gradient(ellipse at 100% 100%, #2e65a3 0%, transparent 65%), #14355f;
+}
+.login-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+.login-brand .anticon { font-size: 26px; }
+.login-brand-divider { color: #7c9cc5; }
+.login-eyebrow { color: #9dbde3; font-size: 11px; letter-spacing: 2.5px; }
+.login-story { padding: 64px 0; }
+.login-story h1 { margin: 24px 0; font-size: clamp(28px, 3vw, 42px); line-height: 1.55; font-weight: 600; }
+.login-description { color: #c4d5eb; line-height: 1.9; font-size: 14px; }
+.login-intro-footer { color: #adc5e0; font-size: 12px; line-height: 1.8; }
+.login-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0; margin: 40px 0 0; list-style: none; }
+.login-flow li { padding-top: 14px; border-top: 1px solid #ffffff40; font-size: 13px; white-space: nowrap; }
+.login-flow li span { display: block; margin-bottom: 10px; font-size: 11px; color: #94b4d9; }
+.login-form-panel { display: grid; align-items: center; background: #fff; padding: 38px; }
+.login-card.ant-card { width: 100%; max-width: 420px; margin: 0 auto; box-shadow: none; }
+.login-card .ant-card-body { padding: 12px; }
+.login-card .ant-form { margin-top: 28px; }
+.login-card .ant-form-item { margin-bottom: 20px; }
+.login-card .ant-input-prefix { color: #8a99ad; margin-right: 10px; }
+.login-error { margin-bottom: 18px; }
+.demo-accounts { margin-top: 28px; padding: 16px; border: 1px solid #e8edf5; border-radius: 10px; background: #f8faff; }
+.demo-account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.demo-account-row + .demo-account-row { border-top: 1px solid #e8edf5; }
+.demo-username { font-size: 12px; }
+.demo-password.ant-typography { margin: 8px 0 0; font-size: 12px; }
+.login-note { margin: 18px 0 0; font-size: 12px; line-height: 1.8; color: #7a8798; }
+@media (max-width: 800px) {
+  .login-page { padding: 20px 16px; }
+  .login-shell { grid-template-columns: 1fr; min-height: 0; }
+  .login-intro { padding: 28px; }
+  .login-story { padding: 24px 0 0; }
+  .login-story h1 { margin: 12px 0; font-size: 28px; }
+  .login-story h1 br { display: none; }
+  .login-flow { margin-top: 24px; }
+  .login-description, .login-intro-footer { display: none; }
+  .login-form-panel { padding: 24px 16px; }
+}
+@media (max-width: 400px) {
+  .login-brand { font-size: 14px; }
+  .login-intro { padding: 22px; }
+  .login-story h1 { font-size: 24px; }
+  .login-flow { gap: 8px; }
+  .login-flow li { font-size: 12px; }
+}

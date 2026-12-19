@@ -1,0 +1,968 @@
+{
+  "status": "requirements-confirmed",
+  "contract_version": "0.3.0",
+  "synthetic_examples": true,
+  "note": "人工结构示例；非后端实际响应。缺失指标保留null，不填固定金融数值。",
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "operation_id": "login",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "user_id": "sample-user-001",
+          "display_name": "示例投研人员",
+          "role": "researcher"
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "operation_id": "getCurrentUser",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "user_id": "sample-user-001",
+          "display_name": "示例投研人员",
+          "role": "researcher"
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "operation_id": "logout",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "completed": true
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds",
+      "operation_id": "listFunds",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "fund_id": "sample-fund-001",
+              "fund_code": "SAMPLE0001",
+              "fund_name": "示例基金（非真实数据）",
+              "fund_type": null,
+              "risk_level": null,
+              "nav_date": null,
+              "unit_nav": null,
+              "daily_return": null,
+              "return_1y": null,
+              "max_drawdown": null,
+              "latest_size_cny": null,
+              "rating": null,
+              "in_library": false,
+              "is_watched": false,
+              "is_complex": null,
+              "established_date": null,
+              "company": null,
+              "managers": [],
+              "management_fee_rate": null,
+              "custody_fee_rate": null,
+              "latest_size_date": null,
+              "is_mini": null,
+              "complexity_reason": null,
+              "metrics": {
+                "return_1m": null,
+                "return_3m": null,
+                "return_6m": null,
+                "return_1y": null,
+                "return_3y": null,
+                "annualized_return": null,
+                "excess_return": null,
+                "peer_percentile": null,
+                "annualized_volatility": null,
+                "max_drawdown": null,
+                "downside_risk": null,
+                "top10_concentration": null,
+                "sharpe": null,
+                "sortino": null,
+                "calmar": null,
+                "information_ratio": null,
+                "manager_tenure_years": null,
+                "selection_score": null,
+                "timing_score": null,
+                "max_drawdown_date": null,
+                "recovery_date": null,
+                "recovery_status": "recovered",
+                "manager_total_size_cny": null,
+                "largest_industry": null
+              },
+              "metric_windows": [],
+              "metric_period": "1y",
+              "return_1m": null,
+              "return_3m": null,
+              "return_6m": null,
+              "return_3y": null
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}",
+      "operation_id": "getFundProfile",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "fund": {
+            "fund_id": "sample-fund-001",
+            "fund_code": "SAMPLE0001",
+            "fund_name": "示例基金（非真实数据）",
+            "fund_type": null,
+            "risk_level": null,
+            "nav_date": null,
+            "unit_nav": null,
+            "daily_return": null,
+            "return_1y": null,
+            "max_drawdown": null,
+            "latest_size_cny": null,
+            "rating": null,
+            "in_library": false,
+            "is_watched": false,
+            "is_complex": null,
+            "established_date": null,
+            "company": null,
+            "managers": [],
+            "management_fee_rate": null,
+            "custody_fee_rate": null,
+            "latest_size_date": null,
+            "is_mini": null,
+            "complexity_reason": null,
+            "metrics": {
+              "return_1m": null,
+              "return_3m": null,
+              "return_6m": null,
+              "return_1y": null,
+              "return_3y": null,
+              "annualized_return": null,
+              "excess_return": null,
+              "peer_percentile": null,
+              "annualized_volatility": null,
+              "max_drawdown": null,
+              "downside_risk": null,
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": null,
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": null,
+              "recovery_date": null,
+              "recovery_status": "recovered",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_windows": [],
+            "metric_period": "1y",
+            "return_1m": null,
+            "return_3m": null,
+            "return_6m": null,
+            "return_3y": null
+          },
+          "meta": {
+            "data_date": null,
+            "data_status": "unavailable",
+            "missing_fields": [
+              "source_data"
+            ],
+            "as_of_date": null,
+            "snapshot_id": null,
+            "calculation_version": null
+          },
+          "established_date": null,
+          "subscription_status": "open",
+          "redemption_status": "open",
+          "company": null,
+          "managers": [],
+          "management_fee_rate": null,
+          "custody_fee_rate": null,
+          "latest_size_date": null,
+          "average_size_4q_cny": null,
+          "is_mini": null,
+          "complexity_reason": null,
+          "tags": [],
+          "period_start": null,
+          "period_end": null,
+          "metrics": {
+            "return_1m": null,
+            "return_3m": null,
+            "return_6m": null,
+            "return_1y": null,
+            "return_3y": null,
+            "annualized_return": null,
+            "excess_return": null,
+            "peer_percentile": null,
+            "annualized_volatility": null,
+            "max_drawdown": null,
+            "downside_risk": null,
+            "top10_concentration": null,
+            "sharpe": null,
+            "sortino": null,
+            "calmar": null,
+            "information_ratio": null,
+            "manager_tenure_years": null,
+            "selection_score": null,
+            "timing_score": null,
+            "max_drawdown_date": null,
+            "recovery_date": null,
+            "recovery_status": "recovered",
+            "manager_total_size_cny": null,
+            "largest_industry": null
+          },
+          "metric_windows": [],
+          "metric_period": "1y"
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/overview",
+      "operation_id": "getFundOverview",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "meta": {
+            "data_date": null,
+            "data_status": "unavailable",
+            "missing_fields": [
+              "source_data"
+            ],
+            "as_of_date": null,
+            "snapshot_id": null,
+            "calculation_version": null
+          },
+          "benchmark_id": null,
+          "benchmark_name": null,
+          "series": [],
+          "radar": [],
+          "peer_category": null,
+          "peer_count": null,
+          "peer_percentile": null,
+          "metric_windows": [],
+          "scoring_version": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/performance",
+      "operation_id": "getFundPerformance",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "meta": {
+            "data_date": null,
+            "data_status": "unavailable",
+            "missing_fields": [
+              "source_data"
+            ],
+            "as_of_date": null,
+            "snapshot_id": null,
+            "calculation_version": null
+          },
+          "metrics": {
+            "return_1m": null,
+            "return_3m": null,
+            "return_6m": null,
+            "return_1y": null,
+            "return_3y": null,
+            "annualized_return": null,
+            "excess_return": null,
+            "peer_percentile": null,
+            "annualized_volatility": null,
+            "max_drawdown": null,
+            "downside_risk": null,
+            "top10_concentration": null,
+            "sharpe": null,
+            "sortino": null,
+            "calmar": null,
+            "information_ratio": null,
+            "manager_tenure_years": null,
+            "selection_score": null,
+            "timing_score": null,
+            "max_drawdown_date": null,
+            "recovery_date": null,
+            "recovery_status": "recovered",
+            "manager_total_size_cny": null,
+            "largest_industry": null
+          },
+          "returns": [],
+          "drawdowns": [],
+          "metric_windows": [],
+          "metric_period": "1y"
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/holdings",
+      "operation_id": "getFundHoldings",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "meta": {
+            "data_date": null,
+            "data_status": "unavailable",
+            "missing_fields": [
+              "source_data"
+            ],
+            "as_of_date": null,
+            "snapshot_id": null,
+            "calculation_version": null
+          },
+          "report_date": null,
+          "disclosed_at": null,
+          "asset_allocation": [],
+          "industries": [],
+          "top_holdings": [],
+          "metric_windows": []
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/attribution",
+      "operation_id": "getFundAttribution",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "meta": {
+            "data_date": null,
+            "data_status": "unavailable",
+            "missing_fields": [
+              "source_data"
+            ],
+            "as_of_date": null,
+            "snapshot_id": null,
+            "calculation_version": null
+          },
+          "model_name": null,
+          "period_start": null,
+          "period_end": null,
+          "selection_score": null,
+          "timing_score": null,
+          "style_exposures": [],
+          "metric_windows": [],
+          "model_version": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/announcements",
+      "operation_id": "listFundAnnouncements",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "announcement_id": "sample-announcement-001",
+              "fund_id": "sample-fund-001",
+              "title": "示例公告（非真实公告）",
+              "published_date": "2026-12-18",
+              "source_name": "示例来源"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/announcements/{announcement_id}",
+      "operation_id": "getAnnouncement",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "summary": {
+            "announcement_id": "sample-announcement-001",
+            "fund_id": "sample-fund-001",
+            "title": "示例公告（非真实公告）",
+            "published_date": "2026-12-18",
+            "source_name": "示例来源"
+          },
+          "body_text": "仅用于说明正文结构，非真实公告。",
+          "source_url": "https://example.invalid/announcement"
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/watchlist",
+      "operation_id": "listWatchlist",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "fund": {
+                "fund_id": "sample-fund-001",
+                "fund_code": "SAMPLE0001",
+                "fund_name": "示例基金（非真实数据）",
+                "fund_type": null,
+                "risk_level": null,
+                "nav_date": null,
+                "unit_nav": null,
+                "daily_return": null,
+                "return_1y": null,
+                "max_drawdown": null,
+                "latest_size_cny": null,
+                "rating": null,
+                "in_library": false,
+                "is_watched": false,
+                "is_complex": null,
+                "established_date": null,
+                "company": null,
+                "managers": [],
+                "management_fee_rate": null,
+                "custody_fee_rate": null,
+                "latest_size_date": null,
+                "is_mini": null,
+                "complexity_reason": null,
+                "metrics": {
+                  "return_1m": null,
+                  "return_3m": null,
+                  "return_6m": null,
+                  "return_1y": null,
+                  "return_3y": null,
+                  "annualized_return": null,
+                  "excess_return": null,
+                  "peer_percentile": null,
+                  "annualized_volatility": null,
+                  "max_drawdown": null,
+                  "downside_risk": null,
+                  "top10_concentration": null,
+                  "sharpe": null,
+                  "sortino": null,
+                  "calmar": null,
+                  "information_ratio": null,
+                  "manager_tenure_years": null,
+                  "selection_score": null,
+                  "timing_score": null,
+                  "max_drawdown_date": null,
+                  "recovery_date": null,
+                  "recovery_status": "recovered",
+                  "manager_total_size_cny": null,
+                  "largest_industry": null
+                },
+                "metric_windows": [],
+                "metric_period": "1y",
+                "return_1m": null,
+                "return_3m": null,
+                "return_6m": null,
+                "return_3y": null
+              },
+              "note": "示例研究备注",
+              "created_at": "2026-12-18T02:00:00Z",
+              "updated_at": "2026-12-18T02:00:00Z"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/watchlist/{fund_id}",
+      "operation_id": "upsertWatch",
+      "request_body": {
+        "note": "示例研究备注"
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "fund": {
+            "fund_id": "sample-fund-001",
+            "fund_code": "SAMPLE0001",
+            "fund_name": "示例基金（非真实数据）",
+            "fund_type": null,
+            "risk_level": null,
+            "nav_date": null,
+            "unit_nav": null,
+            "daily_return": null,
+            "return_1y": null,
+            "max_drawdown": null,
+            "latest_size_cny": null,
+            "rating": null,
+            "in_library": false,
+            "is_watched": false,
+            "is_complex": null,
+            "established_date": null,
+            "company": null,
+            "managers": [],
+            "management_fee_rate": null,
+            "custody_fee_rate": null,
+            "latest_size_date": null,
+            "is_mini": null,
+            "complexity_reason": null,
+            "metrics": {
+              "return_1m": null,
+              "return_3m": null,
+              "return_6m": null,
+              "return_1y": null,
+              "return_3y": null,
+              "annualized_return": null,
+              "excess_return": null,
+              "peer_percentile": null,
+              "annualized_volatility": null,
+              "max_drawdown": null,
+              "downside_risk": null,
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": null,
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": null,
+              "recovery_date": null,
+              "recovery_status": "recovered",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_windows": [],
+            "metric_period": "1y",
+            "return_1m": null,
+            "return_3m": null,
+            "return_6m": null,
+            "return_3y": null
+          },
+          "note": "示例研究备注",
+          "created_at": "2026-12-18T02:00:00Z",
+          "updated_at": "2026-12-18T02:00:00Z"
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/watchlist/{fund_id}",
+      "operation_id": "removeWatch",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "completed": true
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/library-applications",
+      "operation_id": "createApplication",
+      "request_body": {
+        "fund_id": "sample-fund-001",
+        "request_type": "entry",
+        "reason": "示例申请理由，非投资结论",
+        "due_diligence": "示例尽调摘要，非真实报告"
+      },
+      "success_status": 201,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "application_id": "sample-application-001",
+          "fund_id": "sample-fund-001",
+          "request_type": "entry",
+          "status": "pending",
+          "reason": "示例申请理由",
+          "due_diligence": "示例尽调摘要，非真实报告",
+          "applicant_id": "sample-user-001",
+          "reviewer_id": null,
+          "decision_comment": null,
+          "created_at": "2026-12-18T02:00:00Z",
+          "decided_at": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/library-applications",
+      "operation_id": "listApplications",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "application_id": "sample-application-001",
+              "fund_id": "sample-fund-001",
+              "request_type": "entry",
+              "status": "pending",
+              "reason": "示例申请理由",
+              "due_diligence": "示例尽调摘要，非真实报告",
+              "applicant_id": "sample-user-001",
+              "reviewer_id": null,
+              "decision_comment": null,
+              "created_at": "2026-12-18T02:00:00Z",
+              "decided_at": null
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/library-applications/{application_id}",
+      "operation_id": "getApplication",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "application_id": "sample-application-001",
+          "fund_id": "sample-fund-001",
+          "request_type": "entry",
+          "status": "pending",
+          "reason": "示例申请理由",
+          "due_diligence": "示例尽调摘要，非真实报告",
+          "applicant_id": "sample-user-001",
+          "reviewer_id": null,
+          "decision_comment": null,
+          "created_at": "2026-12-18T02:00:00Z",
+          "decided_at": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/library-applications/{application_id}/decision",
+      "operation_id": "decideApplication",
+      "request_body": {
+        "decision": "approved",
+        "comment": "示例审核意见，驳回时必填非空"
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "application_id": "sample-application-001",
+          "fund_id": "sample-fund-001",
+          "request_type": "entry",
+          "status": "pending",
+          "reason": "示例申请理由",
+          "due_diligence": "示例尽调摘要，非真实报告",
+          "applicant_id": "sample-user-001",
+          "reviewer_id": null,
+          "decision_comment": null,
+          "created_at": "2026-12-18T02:00:00Z",
+          "decided_at": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dashboard",
+      "operation_id": "getDashboard",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "meta": {
+            "data_date": null,
+            "data_status": "unavailable",
+            "missing_fields": [
+              "source_data"
+            ],
+            "as_of_date": null,
+            "snapshot_id": null,
+            "calculation_version": null
+          },
+          "covered_fund_count": null,
+          "library_fund_count": null,
+          "active_alert_count": null,
+          "pending_application_count": null,
+          "asset_distribution": [],
+          "latest_alerts": [],
+          "pending_applications": [],
+          "benchmarks": []
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit-logs",
+      "operation_id": "listAuditLogs",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "log_id": "sample-log-001",
+              "actor_id": null,
+              "actor_name": "示例文本",
+              "action": "application_submitted",
+              "resource_type": "application",
+              "resource_id": "sample-application-001",
+              "summary": "示例文本",
+              "created_at": "2026-12-18T02:00:00Z"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sync-status",
+      "operation_id": "getSyncStatus",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "data_date": null,
+          "last_success_at": null,
+          "active_job_id": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sync-jobs",
+      "operation_id": "createSyncJob",
+      "request_body": {
+        "job_type": "sync"
+      },
+      "success_status": 202,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "job_id": "sample-job-001",
+          "job_type": "sync",
+          "status": "queued",
+          "progress_percent": 0,
+          "data_date": null,
+          "requested_by": "sample-admin-001",
+          "created_at": "2026-12-18T02:00:00Z",
+          "started_at": null,
+          "finished_at": null,
+          "error_message": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sync-jobs/{job_id}",
+      "operation_id": "getSyncJob",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "job_id": "sample-job-001",
+          "job_type": "sync",
+          "status": "queued",
+          "progress_percent": 0,
+          "data_date": null,
+          "requested_by": "sample-admin-001",
+          "created_at": "2026-12-18T02:00:00Z",
+          "started_at": null,
+          "finished_at": null,
+          "error_message": null
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sync-jobs/{job_id}/logs",
+      "operation_id": "listSyncJobLogs",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "log_id": "sample-sync-log-001",
+              "level": "info",
+              "message": "示例文本",
+              "created_at": "2026-12-18T02:00:00Z"
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/companies",
+      "operation_id": "listCompanies",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "company_id": "sample-company-001",
+              "name": "示例公司（非真实数据）",
+              "full_name": null,
+              "established_date": null,
+              "total_size_cny": null,
+              "size_date": null,
+              "manager_count": null,
+              "fund_count": null,
+              "equity_fund_count": null,
+              "fixed_income_fund_count": null,
+              "equity_average_return": null,
+              "fixed_income_average_return": null,
+              "performance_period": "1y",
+              "period_start": null,
+              "period_end": null,
+              "aggregation_method": null,
+              "share_class_policy": null,
+              "meta": {
+                "data_date": null,
+                "data_status": "unavailable",
+                "missing_fields": [
+                  "source_data"
+                ],
+                "as_of_date": null,
+                "snapshot_id": null,
+                "calculation_version": null
+              },
+              "metric_windows": []
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "sample-trace-001",
+        "timestamp": "2026-12-18T02:00:00Z"
+      }
+    }
+  ]
+}

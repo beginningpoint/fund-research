@@ -1,0 +1,5504 @@
+openapi: 3.1.0
+info:
+  title: T4 前后端接口契约
+  version: 0.3.0
+  description: 根据 docs/统一确认文档.md 修订；用户在当前对话确认需求已确认。仅表达接口约定，不表示后端已实现或已联调。人工示例不是真实金融数据。未给定的计算常数不在契约中编造。
+servers:
+- url: /api/v1
+  description: 候选同源 API 前缀，当前前端已预留；后端尚未核实
+x-confirmation-status: requirements-confirmed
+tags:
+- name: 会话
+- name: 基金研究
+- name: 基金画像
+- name: 关注池
+- name: 入出库审批
+- name: 工作台
+- name: 审计日志
+- name: 数据同步
+- name: 基金公司
+security:
+- sessionCookie: []
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      tags:
+      - 会话
+      summary: 登录并建立服务端会话
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      user_id: sample-user-001
+                      display_name: 示例投研人员
+                      role: researcher
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+          headers:
+            Set-Cookie:
+              description: 候选 HttpOnly 会话 Cookie，生产启用 Secure；属性与防 CSRF 方案待确认
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      x-implementation-status: not-verified
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags:
+      - 会话
+      summary: 查询当前登录身份
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters: []
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      user_id: sample-user-001
+                      display_name: 示例投研人员
+                      role: researcher
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /auth/logout:
+    post:
+      operationId: logout
+      tags:
+      - 会话
+      summary: 使当前服务端会话失效
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters: []
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcknowledgementResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      completed: true
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /funds:
+    get:
+      operationId: listFunds
+      tags:
+      - 基金研究
+      summary: 分页筛选全部基金
+      description: 条件按AND组合，范围含端点；数值缺失不满足已启用条件。上下界使用十进制比较。成立年限以as_of_date完整周年判断。keyword去首尾空白，空白视为未筛选。false必须保留。默认fund_code升序，同值按fund_id升序，空值始终置后。返回所有首屏字段及实际统计窗口。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: keyword
+        in: query
+        required: false
+        description: 基金代码或简称关键字
+        schema:
+          type: string
+          description: 基金代码或简称关键字
+          example: 示例基金
+      - name: fund_type
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - equity
+          - mixed
+          - bond
+          - index_etf
+          - money_market
+          - other
+          description: ''
+          example: equity
+      - name: min_age_years
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: min_size_cny
+        in: query
+        required: false
+        description: 最小规模，人民币元；十进制字符串，固定 2 位小数。
+        schema:
+          type: string
+          description: 人民币元，固定2位
+          pattern: ^\d+\.\d{2}$
+      - name: max_size_cny
+        in: query
+        required: false
+        description: 最大规模，人民币元；十进制字符串，固定 2 位小数。
+        schema:
+          type: string
+          description: 人民币元，固定2位
+          pattern: ^\d+\.\d{2}$
+      - name: max_management_fee_rate
+        in: query
+        required: false
+        description: 最高年管理费率，比例小数；十进制字符串，固定 6 位小数。
+        schema:
+          type: string
+          description: 年费率，6位比例字符串
+          pattern: ^\d+\.\d{6}$
+      - name: max_custody_fee_rate
+        in: query
+        required: false
+        description: 最高年托管费率，比例小数；十进制字符串，固定 6 位小数。
+        schema:
+          type: string
+          description: 年费率，6位比例字符串
+          pattern: ^\d+\.\d{6}$
+      - name: min_return_1y
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: max_drawdown
+        in: query
+        required: false
+        description: 允许的最大回撤幅度，非负比例小数；十进制字符串，固定 6 位小数。
+        schema:
+          type: string
+          description: 非负回撤幅度，0到1，服务端做数值域校验
+          pattern: ^\d+\.\d{6}$
+      - name: rating
+        in: query
+        required: false
+        description: 评级体系待确认
+        schema:
+          type: string
+          description: 评级体系待确认
+          example: 示例文本
+      - name: in_library
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: boolean
+      - name: company_id
+        in: query
+        required: false
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-company-001
+      - name: manager_id
+        in: query
+        required: false
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-manager-001
+      - name: sort_by
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - fund_code
+          - latest_size_cny
+          - return_1m
+          - return_3m
+          - return_6m
+          - return_1y
+          - return_3y
+          - max_drawdown
+          default: fund_code
+      - name: sort_order
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      - name: risk_level
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - R1
+          - R2
+          - R3
+          - R4
+          - R5
+      - name: max_age_years
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: min_management_fee_rate
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 年费率，6位比例字符串
+          pattern: ^\d+\.\d{6}$
+      - name: min_custody_fee_rate
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 年费率，6位比例字符串
+          pattern: ^\d+\.\d{6}$
+      - name: min_return_1m
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: max_return_1m
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: min_return_3m
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: max_return_3m
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: min_return_6m
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: max_return_6m
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: max_return_1y
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: min_return_3y
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: max_return_3y
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          description: 固定期限收益率，比例小数；不随metric_period改变
+          pattern: ^-?\d+\.\d{6}$
+      - name: metric_period
+        in: query
+        required: false
+        description: 回撤筛选及风险指标周期；固定收益字段保持其原期限
+        schema:
+          type: string
+          enum:
+          - 1y
+          - 3y
+          default: 1y
+      - name: as_of_date
+        in: query
+        required: false
+        description: 省略使用最近已发布快照；历史快照若不支持返回400，不得静默切到最新
+        schema:
+          type: string
+          format: date
+          example: '2026-12-18'
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FundSummaryPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - fund_id: sample-fund-001
+                        fund_code: SAMPLE0001
+                        fund_name: 示例基金（非真实数据）
+                        fund_type: null
+                        risk_level: null
+                        nav_date: null
+                        unit_nav: null
+                        daily_return: null
+                        return_1y: null
+                        max_drawdown: null
+                        latest_size_cny: null
+                        rating: null
+                        in_library: false
+                        is_watched: false
+                        is_complex: null
+                        established_date: null
+                        company: null
+                        managers: []
+                        management_fee_rate: null
+                        custody_fee_rate: null
+                        latest_size_date: null
+                        is_mini: null
+                        complexity_reason: null
+                        metrics:
+                          return_1m: null
+                          return_3m: null
+                          return_6m: null
+                          return_1y: null
+                          return_3y: null
+                          annualized_return: null
+                          excess_return: null
+                          peer_percentile: null
+                          annualized_volatility: null
+                          max_drawdown: null
+                          downside_risk: null
+                          top10_concentration: null
+                          sharpe: null
+                          sortino: null
+                          calmar: null
+                          information_ratio: null
+                          manager_tenure_years: null
+                          selection_score: null
+                          timing_score: null
+                          max_drawdown_date: null
+                          recovery_date: null
+                          recovery_status: recovered
+                          manager_total_size_cny: null
+                          largest_industry: null
+                        metric_windows: []
+                        metric_period: 1y
+                        return_1m: null
+                        return_3m: null
+                        return_6m: null
+                        return_3y: null
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-range-pairs:
+      - - min_age_years
+        - max_age_years
+      - - min_size_cny
+        - max_size_cny
+      - - min_management_fee_rate
+        - max_management_fee_rate
+      - - min_custody_fee_rate
+        - max_custody_fee_rate
+      - - min_return_1m
+        - max_return_1m
+      - - min_return_3m
+        - max_return_3m
+      - - min_return_6m
+        - max_return_6m
+      - - min_return_1y
+        - max_return_1y
+      - - min_return_3y
+        - max_return_3y
+      x-implementation-status: not-verified
+  /funds/{fund_id}:
+    get:
+      operationId: getFundProfile
+      tags:
+      - 基金画像
+      summary: 查询基金核心画像与指标快照
+      description: 基金不存在返回 404；存在但数据不全返回成功并由 meta 标注。指标区间由返回字段明确。 关注/在库和指标结果以真实来源返回；入库分类未知不能默认为非复杂。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      - name: metric_period
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - 1y
+          - 3y
+          default: 1y
+      - name: as_of_date
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          format: date
+          example: '2026-12-18'
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FundProfileResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      fund:
+                        fund_id: sample-fund-001
+                        fund_code: SAMPLE0001
+                        fund_name: 示例基金（非真实数据）
+                        fund_type: null
+                        risk_level: null
+                        nav_date: null
+                        unit_nav: null
+                        daily_return: null
+                        return_1y: null
+                        max_drawdown: null
+                        latest_size_cny: null
+                        rating: null
+                        in_library: false
+                        is_watched: false
+                        is_complex: null
+                        established_date: null
+                        company: null
+                        managers: []
+                        management_fee_rate: null
+                        custody_fee_rate: null
+                        latest_size_date: null
+                        is_mini: null
+                        complexity_reason: null
+                        metrics:
+                          return_1m: null
+                          return_3m: null
+                          return_6m: null
+                          return_1y: null
+                          return_3y: null
+                          annualized_return: null
+                          excess_return: null
+                          peer_percentile: null
+                          annualized_volatility: null
+                          max_drawdown: null
+                          downside_risk: null
+                          top10_concentration: null
+                          sharpe: null
+                          sortino: null
+                          calmar: null
+                          information_ratio: null
+                          manager_tenure_years: null
+                          selection_score: null
+                          timing_score: null
+                          max_drawdown_date: null
+                          recovery_date: null
+                          recovery_status: recovered
+                          manager_total_size_cny: null
+                          largest_industry: null
+                        metric_windows: []
+                        metric_period: 1y
+                        return_1m: null
+                        return_3m: null
+                        return_6m: null
+                        return_3y: null
+                      meta:
+                        data_date: null
+                        data_status: unavailable
+                        missing_fields:
+                        - source_data
+                        as_of_date: null
+                        snapshot_id: null
+                        calculation_version: null
+                      established_date: null
+                      subscription_status: open
+                      redemption_status: open
+                      company: null
+                      managers: []
+                      management_fee_rate: null
+                      custody_fee_rate: null
+                      latest_size_date: null
+                      average_size_4q_cny: null
+                      is_mini: null
+                      complexity_reason: null
+                      tags: []
+                      period_start: null
+                      period_end: null
+                      metrics:
+                        return_1m: null
+                        return_3m: null
+                        return_6m: null
+                        return_1y: null
+                        return_3y: null
+                        annualized_return: null
+                        excess_return: null
+                        peer_percentile: null
+                        annualized_volatility: null
+                        max_drawdown: null
+                        downside_risk: null
+                        top10_concentration: null
+                        sharpe: null
+                        sortino: null
+                        calmar: null
+                        information_ratio: null
+                        manager_tenure_years: null
+                        selection_score: null
+                        timing_score: null
+                        max_drawdown_date: null
+                        recovery_date: null
+                        recovery_status: recovered
+                        manager_total_size_cny: null
+                        largest_industry: null
+                      metric_windows: []
+                      metric_period: 1y
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /funds/{fund_id}/overview:
+    get:
+      operationId: getFundOverview
+      tags:
+      - 基金画像
+      summary: 产品概览曲线、雷达与排名
+      description: ' start_date/end_date同时提供或同时省略；省略默认近一年至统计基准日。只传一个或起日晚于止日返回400。曲线自定义区间不自动重算固定周期风险卡片，实际窗口必须单独返回。
+        关注/在库和指标结果以真实来源返回；入库分类未知不能默认为非复杂。'
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      - name: start_date
+        in: query
+        required: false
+        description: 闭区间起日；省略时取最近一年起日
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      - name: end_date
+        in: query
+        required: false
+        description: 闭区间止日；省略时取最新可用数据日期
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      meta:
+                        data_date: null
+                        data_status: unavailable
+                        missing_fields:
+                        - source_data
+                        as_of_date: null
+                        snapshot_id: null
+                        calculation_version: null
+                      benchmark_id: null
+                      benchmark_name: null
+                      series: []
+                      radar: []
+                      peer_category: null
+                      peer_count: null
+                      peer_percentile: null
+                      metric_windows: []
+                      scoring_version: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-parameter-pairs:
+      - - start_date
+        - end_date
+      x-implementation-status: not-verified
+  /funds/{fund_id}/performance:
+    get:
+      operationId: getFundPerformance
+      tags:
+      - 基金画像
+      summary: 业绩矩阵、水下回撤与风险指标
+      description: ' start_date/end_date同时提供或同时省略；省略默认近一年至统计基准日。只传一个或起日晚于止日返回400。曲线自定义区间不自动重算固定周期风险卡片，实际窗口必须单独返回。
+        关注/在库和指标结果以真实来源返回；入库分类未知不能默认为非复杂。'
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      - name: start_date
+        in: query
+        required: false
+        description: 闭区间起日；省略时取最近一年起日
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      - name: end_date
+        in: query
+        required: false
+        description: 闭区间止日；省略时取最新可用数据日期
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      - name: metric_period
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - 1y
+          - 3y
+          default: 1y
+      - name: as_of_date
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          format: date
+          example: '2026-12-18'
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      meta:
+                        data_date: null
+                        data_status: unavailable
+                        missing_fields:
+                        - source_data
+                        as_of_date: null
+                        snapshot_id: null
+                        calculation_version: null
+                      metrics:
+                        return_1m: null
+                        return_3m: null
+                        return_6m: null
+                        return_1y: null
+                        return_3y: null
+                        annualized_return: null
+                        excess_return: null
+                        peer_percentile: null
+                        annualized_volatility: null
+                        max_drawdown: null
+                        downside_risk: null
+                        top10_concentration: null
+                        sharpe: null
+                        sortino: null
+                        calmar: null
+                        information_ratio: null
+                        manager_tenure_years: null
+                        selection_score: null
+                        timing_score: null
+                        max_drawdown_date: null
+                        recovery_date: null
+                        recovery_status: recovered
+                        manager_total_size_cny: null
+                        largest_industry: null
+                      returns: []
+                      drawdowns: []
+                      metric_windows: []
+                      metric_period: 1y
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-parameter-pairs:
+      - - start_date
+        - end_date
+      x-implementation-status: not-verified
+  /funds/{fund_id}/holdings:
+    get:
+      operationId: getFundHoldings
+      tags:
+      - 基金画像
+      summary: 最近已披露持仓与配置
+      description: 首批取最近已披露报告期，不按净值日期冒充持仓日期。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoldingsResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      meta:
+                        data_date: null
+                        data_status: unavailable
+                        missing_fields:
+                        - source_data
+                        as_of_date: null
+                        snapshot_id: null
+                        calculation_version: null
+                      report_date: null
+                      disclosed_at: null
+                      asset_allocation: []
+                      industries: []
+                      top_holdings: []
+                      metric_windows: []
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /funds/{fund_id}/attribution:
+    get:
+      operationId: getFundAttribution
+      tags:
+      - 基金画像
+      summary: 归因与风格暴露
+      description: ' start_date/end_date同时提供或同时省略；省略默认近一年至统计基准日。只传一个或起日晚于止日返回400。曲线自定义区间不自动重算固定周期风险卡片，实际窗口必须单独返回。'
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      - name: start_date
+        in: query
+        required: false
+        description: 闭区间起日；省略时取最近一年起日
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      - name: end_date
+        in: query
+        required: false
+        description: 闭区间止日；省略时取最新可用数据日期
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributionResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      meta:
+                        data_date: null
+                        data_status: unavailable
+                        missing_fields:
+                        - source_data
+                        as_of_date: null
+                        snapshot_id: null
+                        calculation_version: null
+                      model_name: null
+                      period_start: null
+                      period_end: null
+                      selection_score: null
+                      timing_score: null
+                      style_exposures: []
+                      metric_windows: []
+                      model_version: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-parameter-pairs:
+      - - start_date
+        - end_date
+      x-implementation-status: not-verified
+  /funds/{fund_id}/announcements:
+    get:
+      operationId: listFundAnnouncements
+      tags:
+      - 基金画像
+      summary: 分页查询基金公告
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementSummaryPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - announcement_id: sample-announcement-001
+                        fund_id: sample-fund-001
+                        title: 示例公告（非真实公告）
+                        published_date: '2026-12-18'
+                        source_name: 示例来源
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /announcements/{announcement_id}:
+    get:
+      operationId: getAnnouncement
+      tags:
+      - 基金画像
+      summary: 查询真实公告正文
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: announcement_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-announcement-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      summary:
+                        announcement_id: sample-announcement-001
+                        fund_id: sample-fund-001
+                        title: 示例公告（非真实公告）
+                        published_date: '2026-12-18'
+                        source_name: 示例来源
+                      body_text: 仅用于说明正文结构，非真实公告。
+                      source_url: https://example.invalid/announcement
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /watchlist:
+    get:
+      operationId: listWatchlist
+      tags:
+      - 关注池
+      summary: 当前用户关注池
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchItemPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - fund:
+                          fund_id: sample-fund-001
+                          fund_code: SAMPLE0001
+                          fund_name: 示例基金（非真实数据）
+                          fund_type: null
+                          risk_level: null
+                          nav_date: null
+                          unit_nav: null
+                          daily_return: null
+                          return_1y: null
+                          max_drawdown: null
+                          latest_size_cny: null
+                          rating: null
+                          in_library: false
+                          is_watched: false
+                          is_complex: null
+                          established_date: null
+                          company: null
+                          managers: []
+                          management_fee_rate: null
+                          custody_fee_rate: null
+                          latest_size_date: null
+                          is_mini: null
+                          complexity_reason: null
+                          metrics:
+                            return_1m: null
+                            return_3m: null
+                            return_6m: null
+                            return_1y: null
+                            return_3y: null
+                            annualized_return: null
+                            excess_return: null
+                            peer_percentile: null
+                            annualized_volatility: null
+                            max_drawdown: null
+                            downside_risk: null
+                            top10_concentration: null
+                            sharpe: null
+                            sortino: null
+                            calmar: null
+                            information_ratio: null
+                            manager_tenure_years: null
+                            selection_score: null
+                            timing_score: null
+                            max_drawdown_date: null
+                            recovery_date: null
+                            recovery_status: recovered
+                            manager_total_size_cny: null
+                            largest_industry: null
+                          metric_windows: []
+                          metric_period: 1y
+                          return_1m: null
+                          return_3m: null
+                          return_6m: null
+                          return_3y: null
+                        note: 示例研究备注
+                        created_at: '2026-12-18T02:00:00Z'
+                        updated_at: '2026-12-18T02:00:00Z'
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /watchlist/{fund_id}:
+    put:
+      operationId: upsertWatch
+      tags:
+      - 关注池
+      summary: 关注基金或更新个人备注
+      description: 当前用户与基金唯一；重复 PUT 更新备注而不重复创建。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchItemResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      fund:
+                        fund_id: sample-fund-001
+                        fund_code: SAMPLE0001
+                        fund_name: 示例基金（非真实数据）
+                        fund_type: null
+                        risk_level: null
+                        nav_date: null
+                        unit_nav: null
+                        daily_return: null
+                        return_1y: null
+                        max_drawdown: null
+                        latest_size_cny: null
+                        rating: null
+                        in_library: false
+                        is_watched: false
+                        is_complex: null
+                        established_date: null
+                        company: null
+                        managers: []
+                        management_fee_rate: null
+                        custody_fee_rate: null
+                        latest_size_date: null
+                        is_mini: null
+                        complexity_reason: null
+                        metrics:
+                          return_1m: null
+                          return_3m: null
+                          return_6m: null
+                          return_1y: null
+                          return_3y: null
+                          annualized_return: null
+                          excess_return: null
+                          peer_percentile: null
+                          annualized_volatility: null
+                          max_drawdown: null
+                          downside_risk: null
+                          top10_concentration: null
+                          sharpe: null
+                          sortino: null
+                          calmar: null
+                          information_ratio: null
+                          manager_tenure_years: null
+                          selection_score: null
+                          timing_score: null
+                          max_drawdown_date: null
+                          recovery_date: null
+                          recovery_status: recovered
+                          manager_total_size_cny: null
+                          largest_industry: null
+                        metric_windows: []
+                        metric_period: 1y
+                        return_1m: null
+                        return_3m: null
+                        return_6m: null
+                        return_3y: null
+                      note: 示例研究备注
+                      created_at: '2026-12-18T02:00:00Z'
+                      updated_at: '2026-12-18T02:00:00Z'
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WatchRequest'
+            example:
+              note: 示例研究备注
+      x-implementation-status: not-verified
+    delete:
+      operationId: removeWatch
+      tags:
+      - 关注池
+      summary: 取消个人关注
+      description: 幂等；有效基金尚未关注也返回 completed=true。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      parameters:
+      - name: fund_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcknowledgementResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      completed: true
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /library-applications:
+    post:
+      operationId: createApplication
+      tags:
+      - 入出库审批
+      summary: 提交入库或出库申请
+      description: researcher提交，操作者从服务端会话取得，拒绝applicant_id/role/status等额外字段。entry须存在、未在库、非复杂且分类已知，reason与尽调非空白；分类未知503，复杂禁入409。exit须有在库记录及有效reason，尽调可省略/null/空白并规范化null；无预警或市场数据缺失不阻止出库。任一同基金pending申请均冲突409。提交仅创建pending，不改变库；事务写审计。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      parameters: []
+      responses:
+        '201':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      application_id: sample-application-001
+                      fund_id: sample-fund-001
+                      request_type: entry
+                      status: pending
+                      reason: 示例申请理由
+                      due_diligence: 示例尽调摘要，非真实报告
+                      applicant_id: sample-user-001
+                      reviewer_id: null
+                      decision_comment: null
+                      created_at: '2026-12-18T02:00:00Z'
+                      decided_at: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+                exitNull:
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      application_id: sample-application-001
+                      fund_id: sample-fund-001
+                      request_type: exit
+                      status: pending
+                      reason: 示例申请理由
+                      due_diligence: null
+                      applicant_id: sample-user-001
+                      reviewer_id: null
+                      decision_comment: null
+                      created_at: '2026-12-18T02:00:00Z'
+                      decided_at: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationRequest'
+            examples:
+              entry:
+                value:
+                  fund_id: sample-fund-001
+                  request_type: entry
+                  reason: 示例申请理由，非投资结论
+                  due_diligence: 示例尽调摘要，非真实报告
+              exitOmitted:
+                value:
+                  fund_id: sample-fund-001
+                  request_type: exit
+                  reason: 示例出库理由
+              exitNull:
+                value:
+                  fund_id: sample-fund-001
+                  request_type: exit
+                  reason: 示例出库理由
+                  due_diligence: null
+      x-implementation-status: not-verified
+    get:
+      operationId: listApplications
+      tags:
+      - 入出库审批
+      summary: 查询申请列表
+      description: researcher仅本人，admin机构范围；items和total使用相同权限过滤。不得信任客户端身份字段。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: status
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          description: ''
+          example: pending
+      - name: request_type
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - entry
+          - exit
+          description: ''
+          example: entry
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - application_id: sample-application-001
+                        fund_id: sample-fund-001
+                        request_type: entry
+                        status: pending
+                        reason: 示例申请理由
+                        due_diligence: 示例尽调摘要，非真实报告
+                        applicant_id: sample-user-001
+                        reviewer_id: null
+                        decision_comment: null
+                        created_at: '2026-12-18T02:00:00Z'
+                        decided_at: null
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /library-applications/{application_id}:
+    get:
+      operationId: getApplication
+      tags:
+      - 入出库审批
+      summary: 查询申请详情
+      description: researcher仅本人；他人申请统一404。admin可查机构范围。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-application-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      application_id: sample-application-001
+                      fund_id: sample-fund-001
+                      request_type: entry
+                      status: pending
+                      reason: 示例申请理由
+                      due_diligence: 示例尽调摘要，非真实报告
+                      applicant_id: sample-user-001
+                      reviewer_id: null
+                      decision_comment: null
+                      created_at: '2026-12-18T02:00:00Z'
+                      decided_at: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /library-applications/{application_id}/decision:
+    post:
+      operationId: decideApplication
+      tags:
+      - 入出库审批
+      summary: 管理员通过或驳回申请
+      description: 仅admin；禁止稳定user_id自审，403。仅pending可处理；重复并发409。通过前复查当前库/产品状态；入库非复杂且分类已知、当前未在库，出库当前在库。驳回不因准入条件失败而阻止，comment必须非空白。申请/库/审计事务一致，至多一次成功；保留历史，不物理删除基金。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - admin
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-application-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      application_id: sample-application-001
+                      fund_id: sample-fund-001
+                      request_type: entry
+                      status: pending
+                      reason: 示例申请理由
+                      due_diligence: 示例尽调摘要，非真实报告
+                      applicant_id: sample-user-001
+                      reviewer_id: null
+                      decision_comment: null
+                      created_at: '2026-12-18T02:00:00Z'
+                      decided_at: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+            example:
+              decision: approved
+              comment: 示例审核意见，驳回时必填非空
+      x-disallow-self-approval: true
+      x-implementation-status: not-verified
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags:
+      - 工作台
+      summary: 首页统计与快捷列表
+      description: 机构统计；researcher的pending_application_count=null、pending_applications=[]表示无权，admin真实无待审为0/[]。分布为在库基金类型只数占比，数据缺失不当0。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters: []
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      meta:
+                        data_date: null
+                        data_status: unavailable
+                        missing_fields:
+                        - source_data
+                        as_of_date: null
+                        snapshot_id: null
+                        calculation_version: null
+                      covered_fund_count: null
+                      library_fund_count: null
+                      active_alert_count: null
+                      pending_application_count: null
+                      asset_distribution: []
+                      latest_alerts: []
+                      pending_applications: []
+                      benchmarks: []
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags:
+      - 审计日志
+      summary: 分页查询操作审计
+      description: 日期范围均含边界，按上海时区自然日转换；默认 created_at 降序，同时间按 log_id 升序。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - admin
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: action
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - application_submitted
+          - application_approved
+          - application_rejected
+          - rule_updated
+          - alert_resolved
+          - sync_requested
+          description: ''
+          example: application_submitted
+      - name: start_date
+        in: query
+        required: false
+        description: 业务日期
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      - name: end_date
+        in: query
+        required: false
+        description: 业务日期
+        schema:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - log_id: sample-log-001
+                        actor_id: null
+                        actor_name: 示例文本
+                        action: application_submitted
+                        resource_type: application
+                        resource_id: sample-application-001
+                        summary: 示例文本
+                        created_at: '2026-12-18T02:00:00Z'
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /sync-status:
+    get:
+      operationId: getSyncStatus
+      tags:
+      - 数据同步
+      summary: 全局数据日期与当前同步状态
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters: []
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStatusResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      data_date: null
+                      last_success_at: null
+                      active_job_id: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /sync-jobs:
+    post:
+      operationId: createSyncJob
+      tags:
+      - 数据同步
+      summary: 异步触发数据同步或指标重算
+      description: 同一时间已有 queued/running 的同步或重算任务则返回 409；任务串行，避免相互覆盖。HTTP 202 仅代表已入队，客户端按 job_id 查询终态。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - admin
+      parameters: []
+      responses:
+        '202':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncJobResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      job_id: sample-job-001
+                      job_type: sync
+                      status: queued
+                      progress_percent: 0
+                      data_date: null
+                      requested_by: sample-admin-001
+                      created_at: '2026-12-18T02:00:00Z'
+                      started_at: null
+                      finished_at: null
+                      error_message: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+            example:
+              job_type: sync
+      x-implementation-status: not-verified
+  /sync-jobs/{job_id}:
+    get:
+      operationId: getSyncJob
+      tags:
+      - 数据同步
+      summary: 查询异步任务状态及进度
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - admin
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-job-001
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncJobResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      job_id: sample-job-001
+                      job_type: sync
+                      status: queued
+                      progress_percent: 0
+                      data_date: null
+                      requested_by: sample-admin-001
+                      created_at: '2026-12-18T02:00:00Z'
+                      started_at: null
+                      finished_at: null
+                      error_message: null
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /sync-jobs/{job_id}/logs:
+    get:
+      operationId: listSyncJobLogs
+      tags:
+      - 数据同步
+      summary: 分页查询任务日志
+      description: ''
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - admin
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        description: 不透明资源标识，前端不解析；不是基金代码
+        schema:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-job-001
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncLogPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - log_id: sample-sync-log-001
+                        level: info
+                        message: 示例文本
+                        created_at: '2026-12-18T02:00:00Z'
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-implementation-status: not-verified
+  /companies:
+    get:
+      operationId: listCompanies
+      tags:
+      - 基金公司
+      summary: 分页检索基金公司
+      description: 公司规模参数映射total_size_cny，不能映射单基金规模。上下界含端点且最小值不得大于最大值。点击旗下基金使用company_id调用/funds。默认排序建议采用name升序，同值company_id升序，空值置后；这是为新增端点补充的排序约定。
+      x-confirmation-status: requirements-confirmed
+      x-roles:
+      - researcher
+      - admin
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: keyword
+        in: query
+        required: false
+        description: 基金代码或简称关键字
+        schema:
+          type: string
+          description: 基金代码或简称关键字
+          example: 示例基金
+      - name: min_age_years
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: min_size_cny
+        in: query
+        required: false
+        description: 最小规模，人民币元；十进制字符串，固定 2 位小数。
+        schema:
+          type: string
+          description: 人民币元，固定2位
+          pattern: ^\d+\.\d{2}$
+      - name: max_size_cny
+        in: query
+        required: false
+        description: 最大规模，人民币元；十进制字符串，固定 2 位小数。
+        schema:
+          type: string
+          description: 人民币元，固定2位
+          pattern: ^\d+\.\d{2}$
+      - name: max_age_years
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: min_manager_count
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: max_manager_count
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: min_fund_count
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: max_fund_count
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: integer
+          minimum: 0
+      - name: performance_period
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - 1y
+          - 3y
+          default: 1y
+      - name: sort_by
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - name
+          - total_size_cny
+          - manager_count
+          - fund_count
+          - equity_average_return
+          - fixed_income_average_return
+          default: name
+      - name: sort_order
+        in: query
+        required: false
+        description: ''
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      responses:
+        '200':
+          description: 成功；样例均为人工结构示例，不是真实基金数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanySummaryPageResponse'
+              examples:
+                synthetic:
+                  summary: 人工结构示例，不是真实数据
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      items:
+                      - company_id: sample-company-001
+                        name: 示例公司（非真实数据）
+                        full_name: null
+                        established_date: null
+                        total_size_cny: null
+                        size_date: null
+                        manager_count: null
+                        fund_count: null
+                        equity_fund_count: null
+                        fixed_income_fund_count: null
+                        equity_average_return: null
+                        fixed_income_average_return: null
+                        performance_period: 1y
+                        period_start: null
+                        period_end: null
+                        aggregation_method: null
+                        share_class_policy: null
+                        meta:
+                          data_date: null
+                          data_status: unavailable
+                          missing_fields:
+                          - source_data
+                          as_of_date: null
+                          snapshot_id: null
+                          calculation_version: null
+                        metric_windows: []
+                      page: 1
+                      page_size: 20
+                      total: 1
+                    trace_id: sample-trace-001
+                    timestamp: '2026-12-18T02:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-range-pairs:
+      - - min_age_years
+        - max_age_years
+      - - min_size_cny
+        - max_size_cny
+      - - min_manager_count
+        - max_manager_count
+      - - min_fund_count
+        - max_fund_count
+      x-source-sections:
+      - '1.3'
+      - '2.4'
+      x-implementation-status: not-verified
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: fund_session
+      description: 候选 HttpOnly Cookie 会话；具体名称、跨域凭据与 CSRF 防护方案待后端确认。前端演示身份不能作为服务端权限依据。
+  schemas:
+    User:
+      type: object
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-user-001
+        display_name:
+          type: string
+          description: ''
+          example: 示例投研人员
+        role:
+          type: string
+          enum:
+          - researcher
+          - admin
+          description: ''
+          example: researcher
+      required:
+      - user_id
+      - display_name
+      - role
+      additionalProperties: false
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+          format: password
+      required:
+      - username
+      - password
+      additionalProperties: false
+      description: 不提供真实账号样例。拟使用服务端 HttpOnly Cookie 会话，待王晗确认。
+    Acknowledgement:
+      type: object
+      properties:
+        completed:
+          type: boolean
+          example: true
+      required:
+      - completed
+      additionalProperties: false
+    DataMeta:
+      type: object
+      properties:
+        data_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 数据整体更新日期，分项日期仍以各字段为准
+            example: '2026-12-18'
+          - type: 'null'
+        data_status:
+          type: string
+          enum:
+          - ready
+          - partial
+          - unavailable
+          description: ''
+          example: ready
+        missing_fields:
+          type: array
+          items:
+            type: string
+            description: 缺失或不可用字段路径
+            example: metrics.return_1y
+        as_of_date:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        snapshot_id:
+          anyOf:
+          - type: string
+            description: 已发布快照标识
+          - type: 'null'
+        calculation_version:
+          anyOf:
+          - type: string
+            description: 真实计算版本，未提供为null
+          - type: 'null'
+      required:
+      - data_date
+      - data_status
+      - missing_fields
+      - as_of_date
+      - snapshot_id
+      - calculation_version
+      additionalProperties: false
+    FundSummary:
+      type: object
+      properties:
+        fund_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+        fund_code:
+          type: string
+          description: 保留前导零，不可转为数字
+          example: SAMPLE0001
+        fund_name:
+          type: string
+          description: ''
+          example: 示例基金（非真实数据）
+        fund_type:
+          anyOf:
+          - type: string
+            enum:
+            - equity
+            - mixed
+            - bond
+            - index_etf
+            - money_market
+            - other
+            description: ''
+            example: equity
+          - type: 'null'
+        risk_level:
+          anyOf:
+          - type: string
+            enum:
+            - R1
+            - R2
+            - R3
+            - R4
+            - R5
+            description: ''
+            example: R1
+          - type: 'null'
+        nav_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 净值日期
+            example: '2026-12-18'
+          - type: 'null'
+        unit_nav:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{4}$
+            description: 单位净值；十进制字符串，固定 4 位小数。
+            example: '1.2345'
+          - type: 'null'
+          description: 缺失返回null；筛选该数值时排除未知记录。
+        daily_return:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 日涨跌幅；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+          description: 缺失返回null；筛选该数值时排除未知记录。
+        return_1y:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近一年累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        max_drawdown:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 最大回撤幅度，非负；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+          description: 缺失返回null；筛选该数值时排除未知记录。
+        latest_size_cny:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{2}$
+            description: 最新规模，单位人民币元；十进制字符串，固定 2 位小数。
+            example: '100000000.00'
+          - type: 'null'
+          description: 缺失返回null；筛选该数值时排除未知记录。
+        rating:
+          anyOf:
+          - type: string
+            description: 评级文本；评级体系及来源待数据支持确认
+            example: 示例评级
+          - type: 'null'
+        in_library:
+          type: boolean
+          example: false
+        is_watched:
+          type: boolean
+          example: false
+        is_complex:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: 未知必须null，不能默认为false；入库分类未知时返回数据不可用。
+        established_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 成立日期
+            example: '2026-12-18'
+          - type: 'null'
+        company:
+          anyOf:
+          - $ref: '#/components/schemas/CompanyBrief'
+          - type: 'null'
+        managers:
+          type: array
+          items:
+            type: object
+            properties:
+              manager_id:
+                type: string
+                minLength: 1
+                description: 不透明资源标识，前端不解析；不是基金代码
+                example: sample-manager-001
+              name:
+                type: string
+                description: ''
+                example: 示例经理
+              start_date:
+                anyOf:
+                - type: string
+                  format: date
+                  description: 业务日期
+                  example: '2026-12-18'
+                - type: 'null'
+            required:
+            - manager_id
+            - name
+            - start_date
+            additionalProperties: false
+        management_fee_rate:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 年管理费率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        custody_fee_rate:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 年托管费率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        latest_size_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 业务日期
+            example: '2026-12-18'
+          - type: 'null'
+        is_mini:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+        complexity_reason:
+          anyOf:
+          - type: string
+            description: 复杂产品禁入原因
+            example: 示例文本
+          - type: 'null'
+        metrics:
+          $ref: '#/components/schemas/Metrics'
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+        metric_period:
+          type: string
+          enum:
+          - 1y
+          - 3y
+        return_1m:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近一月累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_3m:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近三月累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_6m:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近六月累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_3y:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近三年累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+      required:
+      - fund_id
+      - fund_code
+      - fund_name
+      - fund_type
+      - risk_level
+      - nav_date
+      - unit_nav
+      - daily_return
+      - return_1y
+      - max_drawdown
+      - latest_size_cny
+      - rating
+      - in_library
+      - is_watched
+      - is_complex
+      - established_date
+      - company
+      - managers
+      - management_fee_rate
+      - custody_fee_rate
+      - latest_size_date
+      - is_mini
+      - complexity_reason
+      - metrics
+      - metric_windows
+      - metric_period
+      - return_1m
+      - return_3m
+      - return_6m
+      - return_3y
+      additionalProperties: false
+    Metrics:
+      type: object
+      properties:
+        return_1m:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近一月累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_3m:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近三月累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_6m:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近六月累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_1y:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近一年累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        return_3y:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 近三年累计收益率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        annualized_return:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 指定区间年化收益；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        excess_return:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 相对基准超额收益，方法待确认；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        peer_percentile:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 同类排名百分位，越小越优，0.100000 表示前 10%；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        annualized_volatility:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 年化波动率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        max_drawdown:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 最大回撤幅度，非负；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        downside_risk:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 下行风险，年化方法待确认；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        top10_concentration:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 十大重仓股占净值比合计；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        sharpe:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 夏普比率；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        sortino:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 索提诺比率；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        calmar:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 卡玛比率；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        information_ratio:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 信息比率；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        manager_tenure_years:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 现任经理任期年数；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        selection_score:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 选股能力指标；模型和量纲待确认；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        timing_score:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 择时能力指标；模型和量纲待确认；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        max_drawdown_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 业务日期
+            example: '2026-12-18'
+          - type: 'null'
+        recovery_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 未恢复或数据缺失均可能为 null，以 recovery_status 区分
+            example: '2026-12-18'
+          - type: 'null'
+        recovery_status:
+          type: string
+          enum:
+          - recovered
+          - not_recovered
+          - unknown
+          description: ''
+          example: recovered
+        manager_total_size_cny:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{2}$
+            description: 现任经理在管总规模；多经理聚合规则待确认，单位人民币元；十进制字符串，固定 2 位小数。
+            example: '100000000.00'
+          - type: 'null'
+        largest_industry:
+          anyOf:
+          - type: string
+            description: 第一大重仓行业
+            example: 示例文本
+          - type: 'null'
+      required:
+      - return_1m
+      - return_3m
+      - return_6m
+      - return_1y
+      - return_3y
+      - annualized_return
+      - excess_return
+      - peer_percentile
+      - annualized_volatility
+      - max_drawdown
+      - downside_risk
+      - top10_concentration
+      - sharpe
+      - sortino
+      - calmar
+      - information_ratio
+      - manager_tenure_years
+      - selection_score
+      - timing_score
+      - max_drawdown_date
+      - recovery_date
+      - recovery_status
+      - manager_total_size_cny
+      - largest_industry
+      additionalProperties: false
+    FundProfile:
+      type: object
+      properties:
+        fund:
+          $ref: '#/components/schemas/FundSummary'
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        established_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 成立日期
+            example: '2026-12-18'
+          - type: 'null'
+        subscription_status:
+          type: string
+          enum:
+          - open
+          - suspended
+          - unknown
+          description: ''
+          example: open
+        redemption_status:
+          type: string
+          enum:
+          - open
+          - suspended
+          - unknown
+          description: ''
+          example: open
+        company:
+          anyOf:
+          - $ref: '#/components/schemas/CompanyBrief'
+          - type: 'null'
+        managers:
+          type: array
+          items:
+            type: object
+            properties:
+              manager_id:
+                type: string
+                minLength: 1
+                description: 不透明资源标识，前端不解析；不是基金代码
+                example: sample-manager-001
+              name:
+                type: string
+                description: ''
+                example: 示例经理
+              start_date:
+                anyOf:
+                - type: string
+                  format: date
+                  description: 业务日期
+                  example: '2026-12-18'
+                - type: 'null'
+            required:
+            - manager_id
+            - name
+            - start_date
+            additionalProperties: false
+        management_fee_rate:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 年管理费率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        custody_fee_rate:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 年托管费率；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        latest_size_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 业务日期
+            example: '2026-12-18'
+          - type: 'null'
+        average_size_4q_cny:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{2}$
+            description: 最近四个已披露季度的平均规模，期数不足时 null，单位人民币元；十进制字符串，固定 2 位小数。
+            example: '100000000.00'
+          - type: 'null'
+        is_mini:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+        complexity_reason:
+          anyOf:
+          - type: string
+            description: 复杂产品禁入原因
+            example: 示例文本
+          - type: 'null'
+        tags:
+          type: array
+          items:
+            type: string
+            description: 基金标签
+            example: 示例标签
+        period_start:
+          anyOf:
+          - type: string
+            format: date
+            description: 风险与年化指标统计起日
+            example: '2026-12-18'
+          - type: 'null'
+        period_end:
+          anyOf:
+          - type: string
+            format: date
+            description: 风险与年化指标统计止日
+            example: '2026-12-18'
+          - type: 'null'
+        metrics:
+          $ref: '#/components/schemas/Metrics'
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+        metric_period:
+          type: string
+          enum:
+          - 1y
+          - 3y
+      required:
+      - fund
+      - meta
+      - established_date
+      - subscription_status
+      - redemption_status
+      - company
+      - managers
+      - management_fee_rate
+      - custody_fee_rate
+      - latest_size_date
+      - average_size_4q_cny
+      - is_mini
+      - complexity_reason
+      - tags
+      - period_start
+      - period_end
+      - metrics
+      - metric_windows
+      - metric_period
+      additionalProperties: false
+    Overview:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        benchmark_id:
+          anyOf:
+          - type: string
+            minLength: 1
+            description: 不透明资源标识，前端不解析；不是基金代码
+            example: sample-benchmark-001
+          - type: 'null'
+        benchmark_name:
+          anyOf:
+          - type: string
+            description: ''
+            example: 示例基准
+          - type: 'null'
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+                description: 业务日期
+                example: '2026-12-18'
+              fund_total_return:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 以查询起点归零的累计收益；含分红再投方式待确认；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+              benchmark_total_return:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 同起点累计基准收益；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+              excess_return:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 同日超额收益，计算方法待确认；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - date
+            - fund_total_return
+            - benchmark_total_return
+            - excess_return
+            additionalProperties: false
+        radar:
+          type: array
+          items:
+            type: object
+            properties:
+              dimension:
+                type: string
+                enum:
+                - return
+                - defense
+                - stability
+                - size
+                - experience
+                description: ''
+                example: return
+              score:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{2}$
+                  description: 0 至 100 的评分，越高越优；十进制字符串，固定 2 位小数。
+                  example: '0.00'
+                - type: 'null'
+            required:
+            - dimension
+            - score
+            additionalProperties: false
+        peer_category:
+          anyOf:
+          - type: string
+            description: 同类分类名称
+            example: 示例文本
+          - type: 'null'
+        peer_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+            description: 同类基金总数
+            example: 0
+          - type: 'null'
+        peer_percentile:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 排名百分位，越小越优；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+        scoring_version:
+          anyOf:
+          - type: string
+            description: 真实五维评分版本
+          - type: 'null'
+      required:
+      - meta
+      - benchmark_id
+      - benchmark_name
+      - series
+      - radar
+      - peer_category
+      - peer_count
+      - peer_percentile
+      - metric_windows
+      - scoring_version
+      additionalProperties: false
+    Performance:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        metrics:
+          $ref: '#/components/schemas/Metrics'
+        returns:
+          type: array
+          items:
+            type: object
+            properties:
+              year:
+                type: integer
+                minimum: 1900
+                example: 2026
+              month:
+                anyOf:
+                - type: integer
+                  minimum: 1
+                  maximum: 12
+                  example: 12
+                - type: 'null'
+              return:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: month 为 null 表示年度收益；当年或当月未结束时为截至统计日收益；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+              is_complete_period:
+                type: boolean
+                example: false
+            required:
+            - year
+            - month
+            - return
+            - is_complete_period
+            additionalProperties: false
+        drawdowns:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+                description: 业务日期
+                example: '2026-12-18'
+              drawdown:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 水下回撤，非正；峰值为零；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - date
+            - drawdown
+            additionalProperties: false
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+        metric_period:
+          type: string
+          enum:
+          - 1y
+          - 3y
+      required:
+      - meta
+      - metrics
+      - returns
+      - drawdowns
+      - metric_windows
+      - metric_period
+      additionalProperties: false
+    Holdings:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        report_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 持仓报告期末，不是数据采集日
+            example: '2026-12-18'
+          - type: 'null'
+        disclosed_at:
+          anyOf:
+          - type: string
+            format: date
+            description: 披露日期
+            example: '2026-12-18'
+          - type: 'null'
+        asset_allocation:
+          type: array
+          items:
+            type: object
+            properties:
+              asset_type:
+                type: string
+                enum:
+                - equity
+                - bond
+                - cash
+                - other
+                description: ''
+                example: equity
+              weight:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 占基金净资产比例；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - asset_type
+            - weight
+            additionalProperties: false
+        industries:
+          type: array
+          items:
+            type: object
+            properties:
+              industry_name:
+                type: string
+                description: 行业名称
+                example: 示例文本
+              weight:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 占基金净资产比例；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - industry_name
+            - weight
+            additionalProperties: false
+        top_holdings:
+          type: array
+          items:
+            type: object
+            properties:
+              security_code:
+                type: string
+                description: 证券代码，保留交易所或市场标识
+                example: SAMPLE.STOCK
+              security_name:
+                type: string
+                description: ''
+                example: 示例证券
+              weight:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 占基金净资产比例；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+              market_value_cny:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{2}$
+                  description: 持仓市值，单位人民币元；十进制字符串，固定 2 位小数。
+                  example: '100000000.00'
+                - type: 'null'
+            required:
+            - security_code
+            - security_name
+            - weight
+            - market_value_cny
+            additionalProperties: false
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+      required:
+      - meta
+      - report_date
+      - disclosed_at
+      - asset_allocation
+      - industries
+      - top_holdings
+      - metric_windows
+      additionalProperties: false
+    Attribution:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        model_name:
+          anyOf:
+          - type: string
+            description: 归因模型与版本
+            example: 示例文本
+          - type: 'null'
+        period_start:
+          anyOf:
+          - type: string
+            format: date
+            description: 业务日期
+            example: '2026-12-18'
+          - type: 'null'
+        period_end:
+          anyOf:
+          - type: string
+            format: date
+            description: 业务日期
+            example: '2026-12-18'
+          - type: 'null'
+        selection_score:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 选股指标；量纲与方法待确认；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        timing_score:
+          anyOf:
+          - type: string
+            pattern: ^-?\d+\.\d{6}$
+            description: 择时指标；量纲与方法待确认；十进制字符串，固定 6 位小数。
+            example: '0.000000'
+          - type: 'null'
+        style_exposures:
+          type: array
+          items:
+            type: object
+            properties:
+              factor:
+                type: string
+                description: 风格因子
+                example: 示例文本
+              exposure:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 因子暴露，量纲和标准化方式待确认；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - factor
+            - exposure
+            additionalProperties: false
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+        model_version:
+          anyOf:
+          - type: string
+            description: 真实归因模型版本
+          - type: 'null'
+      required:
+      - meta
+      - model_name
+      - period_start
+      - period_end
+      - selection_score
+      - timing_score
+      - style_exposures
+      - metric_windows
+      - model_version
+      additionalProperties: false
+    AnnouncementSummary:
+      type: object
+      properties:
+        announcement_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-announcement-001
+        fund_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+        title:
+          type: string
+          description: ''
+          example: 示例公告（非真实公告）
+        published_date:
+          type: string
+          format: date
+          description: 业务日期
+          example: '2026-12-18'
+        source_name:
+          type: string
+          description: 原始披露来源
+          example: 示例来源
+      required:
+      - announcement_id
+      - fund_id
+      - title
+      - published_date
+      - source_name
+      additionalProperties: false
+    Announcement:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/AnnouncementSummary'
+        body_text:
+          type: string
+          description: 纯文本正文；不直接渲染来源 HTML
+          example: 仅用于说明正文结构，非真实公告。
+        source_url:
+          type: string
+          format: uri
+          example: https://example.invalid/announcement
+      required:
+      - summary
+      - body_text
+      - source_url
+      additionalProperties: false
+    WatchRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 2000
+          example: 示例研究备注
+      required:
+      - note
+      additionalProperties: false
+    WatchItem:
+      type: object
+      properties:
+        fund:
+          $ref: '#/components/schemas/FundSummary'
+        note:
+          type: string
+          description: ''
+          example: 示例研究备注
+        created_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - fund
+      - note
+      - created_at
+      - updated_at
+      additionalProperties: false
+    ApplicationRequest:
+      type: object
+      properties:
+        fund_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+        request_type:
+          type: string
+          enum:
+          - entry
+          - exit
+          description: ''
+          example: entry
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: 示例申请理由，非投资结论
+          pattern: \S
+          description: 先去首尾空白，非空，最多2000字符；拒绝非string
+        due_diligence:
+          type:
+          - string
+          - 'null'
+          maxLength: 10000
+          description: entry必填且非空白；exit请求可缺省/null/空白，规范化为null。响应总是包含键。
+      required:
+      - fund_id
+      - request_type
+      - reason
+      additionalProperties: false
+      if:
+        required:
+        - request_type
+        properties:
+          request_type:
+            const: entry
+      then:
+        required:
+        - due_diligence
+        properties:
+          due_diligence:
+            type: string
+            description: 先去首尾空白再验证
+            minLength: 1
+            maxLength: 10000
+            pattern: \S
+      x-normalization:
+        when: before length/schema validation
+        trim:
+        - reason
+        - due_diligence
+        exit_due_diligence_empty_or_missing: 'null'
+        coerce_non_string: false
+    Application:
+      type: object
+      properties:
+        application_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-application-001
+        fund_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+        request_type:
+          type: string
+          enum:
+          - entry
+          - exit
+          description: ''
+          example: entry
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          description: ''
+          example: pending
+        reason:
+          type: string
+          description: 先去首尾空白，非空，最多2000字符；拒绝非string
+          example: 示例申请理由
+          pattern: \S
+        due_diligence:
+          type:
+          - string
+          - 'null'
+          maxLength: 10000
+          description: entry必填且非空白；exit请求可缺省/null/空白，规范化为null。响应总是包含键。
+        applicant_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-user-001
+        reviewer_id:
+          anyOf:
+          - type: string
+            minLength: 1
+            description: 不透明资源标识，前端不解析；不是基金代码
+            example: sample-admin-001
+          - type: 'null'
+        decision_comment:
+          anyOf:
+          - type: string
+            description: 驳回时必有原因
+            example: 示例文本
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+        decided_at:
+          anyOf:
+          - type: string
+            format: date-time
+            description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+            example: '2026-12-18T02:00:00Z'
+          - type: 'null'
+      required:
+      - application_id
+      - fund_id
+      - request_type
+      - status
+      - reason
+      - due_diligence
+      - applicant_id
+      - reviewer_id
+      - decision_comment
+      - created_at
+      - decided_at
+      additionalProperties: false
+      if:
+        required:
+        - request_type
+        properties:
+          request_type:
+            const: entry
+      then:
+        required:
+        - due_diligence
+        properties:
+          due_diligence:
+            type: string
+            description: 先去首尾空白再验证
+            minLength: 1
+            maxLength: 10000
+            pattern: \S
+      allOf:
+      - if:
+          properties:
+            status:
+              const: pending
+          required:
+          - status
+        then:
+          properties:
+            reviewer_id:
+              type: 'null'
+            decision_comment:
+              type: 'null'
+            decided_at:
+              type: 'null'
+      - if:
+          properties:
+            status:
+              enum:
+              - approved
+              - rejected
+          required:
+          - status
+        then:
+          properties:
+            reviewer_id:
+              type: string
+              description: ''
+              minLength: 1
+            decided_at:
+              type: string
+              format: date-time
+      - if:
+          properties:
+            status:
+              const: rejected
+          required:
+          - status
+        then:
+          properties:
+            decision_comment:
+              type: string
+              description: ''
+              minLength: 1
+              pattern: \S
+    DecisionRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - approved
+          - rejected
+          description: ''
+          example: approved
+        comment:
+          type: string
+          maxLength: 2000
+          example: 示例审核意见，驳回时必填非空
+      required:
+      - decision
+      - comment
+      additionalProperties: false
+      if:
+        required:
+        - decision
+        properties:
+          decision:
+            const: rejected
+      then:
+        properties:
+          comment:
+            type: string
+            description: ''
+            minLength: 1
+            maxLength: 2000
+            pattern: \S
+      description: comment键保持必传string；approved允许空串，rejected去空白后必须非空。null/缺省支持未在源文明确，不擅自放开。
+    AlertSummary:
+      type: object
+      properties:
+        alert_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-alert-001
+        fund_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-fund-001
+        fund_name:
+          type: string
+          description: ''
+          example: 示例基金（非真实数据）
+        reason:
+          type: string
+          description: ''
+          example: 示例预警原因
+        triggered_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - alert_id
+      - fund_id
+      - fund_name
+      - reason
+      - triggered_at
+      additionalProperties: false
+    Dashboard:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        covered_fund_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+            description: ''
+            example: 0
+          - type: 'null'
+        library_fund_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+            description: ''
+            example: 0
+          - type: 'null'
+        active_alert_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+            description: ''
+            example: 0
+          - type: 'null'
+        pending_application_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+            description: ''
+            example: 0
+          - type: 'null'
+        asset_distribution:
+          type: array
+          items:
+            type: object
+            properties:
+              asset_type:
+                type: string
+                enum:
+                - equity
+                - mixed
+                - bond
+                - index_etf
+                - money_market
+                - other
+                description: ''
+                example: equity
+              fund_count:
+                type: integer
+                minimum: 0
+                description: ''
+                example: 0
+              weight:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 按在库基金只数占比，非金额占比；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - asset_type
+            - fund_count
+            - weight
+            additionalProperties: false
+        latest_alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlertSummary'
+        pending_applications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+        benchmarks:
+          type: array
+          items:
+            type: object
+            properties:
+              benchmark_id:
+                type: string
+                minLength: 1
+                description: 不透明资源标识，前端不解析；不是基金代码
+                example: sample-benchmark-001
+              name:
+                type: string
+                description: ''
+                example: 示例指数
+              date:
+                type: string
+                format: date
+                description: 业务日期
+                example: '2026-12-18'
+              close:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{4}$
+                  description: 指数收盘点位；十进制字符串，固定 4 位小数。
+                  example: '0.0000'
+                - type: 'null'
+              daily_return:
+                anyOf:
+                - type: string
+                  pattern: ^-?\d+\.\d{6}$
+                  description: 日涨跌幅；比例小数，0.050000 表示 5%；十进制字符串，固定 6 位小数。
+                  example: '0.000000'
+                - type: 'null'
+            required:
+            - benchmark_id
+            - name
+            - date
+            - close
+            - daily_return
+            additionalProperties: false
+      required:
+      - meta
+      - covered_fund_count
+      - library_fund_count
+      - active_alert_count
+      - pending_application_count
+      - asset_distribution
+      - latest_alerts
+      - pending_applications
+      - benchmarks
+      additionalProperties: false
+    AuditLog:
+      type: object
+      properties:
+        log_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-log-001
+        actor_id:
+          anyOf:
+          - type: string
+            minLength: 1
+            description: 不透明资源标识，前端不解析；不是基金代码
+            example: sample-user-001
+          - type: 'null'
+        actor_name:
+          type: string
+          description: 系统任务显示系统
+          example: 示例文本
+        action:
+          type: string
+          enum:
+          - application_submitted
+          - application_approved
+          - application_rejected
+          - rule_updated
+          - alert_resolved
+          - sync_requested
+          description: ''
+          example: application_submitted
+        resource_type:
+          type: string
+          description: 资源种类
+          example: application
+        resource_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-application-001
+        summary:
+          type: string
+          description: 脱敏操作摘要，不含密码或凭据
+          example: 示例文本
+        created_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - log_id
+      - actor_id
+      - actor_name
+      - action
+      - resource_type
+      - resource_id
+      - summary
+      - created_at
+      additionalProperties: false
+    SyncStatus:
+      type: object
+      properties:
+        data_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 最近一次成功发布的全局数据日期
+            example: '2026-12-18'
+          - type: 'null'
+        last_success_at:
+          anyOf:
+          - type: string
+            format: date-time
+            description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+            example: '2026-12-18T02:00:00Z'
+          - type: 'null'
+        active_job_id:
+          anyOf:
+          - type: string
+            minLength: 1
+            description: 不透明资源标识，前端不解析；不是基金代码
+            example: sample-job-001
+          - type: 'null'
+      required:
+      - data_date
+      - last_success_at
+      - active_job_id
+      additionalProperties: false
+    SyncRequest:
+      type: object
+      properties:
+        job_type:
+          type: string
+          enum:
+          - sync
+          - recompute
+          description: ''
+          example: sync
+      required:
+      - job_type
+      additionalProperties: false
+    SyncJob:
+      type: object
+      properties:
+        job_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-job-001
+        job_type:
+          type: string
+          enum:
+          - sync
+          - recompute
+          description: ''
+          example: sync
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          description: ''
+          example: queued
+        progress_percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 0
+        data_date:
+          anyOf:
+          - type: string
+            format: date
+            description: 此次任务成功发布的数据日期；未发布为 null
+            example: '2026-12-18'
+          - type: 'null'
+        requested_by:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-admin-001
+        created_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+        started_at:
+          anyOf:
+          - type: string
+            format: date-time
+            description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+            example: '2026-12-18T02:00:00Z'
+          - type: 'null'
+        finished_at:
+          anyOf:
+          - type: string
+            format: date-time
+            description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+            example: '2026-12-18T02:00:00Z'
+          - type: 'null'
+        error_message:
+          anyOf:
+          - type: string
+            description: 脱敏失败原因
+            example: 示例文本
+          - type: 'null'
+      required:
+      - job_id
+      - job_type
+      - status
+      - progress_percent
+      - data_date
+      - requested_by
+      - created_at
+      - started_at
+      - finished_at
+      - error_message
+      additionalProperties: false
+    SyncLog:
+      type: object
+      properties:
+        log_id:
+          type: string
+          minLength: 1
+          description: 不透明资源标识，前端不解析；不是基金代码
+          example: sample-sync-log-001
+        level:
+          type: string
+          enum:
+          - info
+          - warning
+          - error
+          description: ''
+          example: info
+        message:
+          type: string
+          description: 脱敏任务日志
+          example: 示例文本
+        created_at:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - log_id
+      - level
+      - message
+      - created_at
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - INVALID_ARGUMENT
+          - UNAUTHENTICATED
+          - FORBIDDEN
+          - RESOURCE_NOT_FOUND
+          - STATE_CONFLICT
+          - COMPLEX_FUND_FORBIDDEN
+          - VALIDATION_ERROR
+          - INTERNAL_ERROR
+          - DATA_UNAVAILABLE
+          description: ''
+          example: INVALID_ARGUMENT
+        message:
+          type: string
+          description: 可供用户阅读的错误描述
+          example: 示例错误信息
+        data:
+          type: 'null'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: 错误字段路径
+                example: fund_id
+              reason:
+                type: string
+                description: 字段错误说明
+                example: 示例原因
+            required:
+            - field
+            - reason
+            additionalProperties: false
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      - details
+      additionalProperties: false
+    UserResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/User'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    AcknowledgementResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Acknowledgement'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    FundSummaryPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FundSummary'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    FundSummaryPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/FundSummaryPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    FundProfileResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/FundProfile'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    OverviewResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Overview'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    PerformanceResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Performance'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    HoldingsResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Holdings'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    AttributionResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Attribution'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    AnnouncementSummaryPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncementSummary'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    AnnouncementSummaryPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/AnnouncementSummaryPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    AnnouncementResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Announcement'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    WatchItemPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WatchItem'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    WatchItemPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/WatchItemPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    WatchItemResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/WatchItem'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    ApplicationResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Application'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    ApplicationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    ApplicationPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/ApplicationPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    DashboardResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/Dashboard'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    AuditLogPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    AuditLogPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/AuditLogPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    SyncStatusResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/SyncStatus'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    SyncJobResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/SyncJob'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    SyncLogPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncLog'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    SyncLogPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/SyncLogPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    CompanyBrief:
+      type: object
+      properties:
+        company_id:
+          type: string
+          description: 稳定公司ID
+          minLength: 1
+          example: sample-company-001
+        name:
+          type: string
+          description: 公司显示名
+          minLength: 1
+          example: 示例公司（非真实数据）
+      required:
+      - company_id
+      - name
+      additionalProperties: false
+    MetricWindow:
+      type: object
+      properties:
+        metric_keys:
+          type: array
+          items:
+            type: string
+            description: 适用指标字段路径
+            example: metrics.max_drawdown
+        period_key:
+          type: string
+          enum:
+          - 1m
+          - 3m
+          - 6m
+          - 1y
+          - 3y
+          - custom
+          - report_period
+        as_of_date:
+          type: string
+          format: date
+          example: '2026-12-18'
+        requested_start_date:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        requested_end_date:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        period_start:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        period_end:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        observation_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        min_observation_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        coverage_status:
+          type: string
+          enum:
+          - full
+          - insufficient
+          - missing
+          - unsupported
+        calculation_version:
+          anyOf:
+          - type: string
+            description: ''
+          - type: 'null'
+        benchmark_id:
+          anyOf:
+          - type: string
+            description: ''
+            minLength: 1
+          - type: 'null'
+      required:
+      - metric_keys
+      - period_key
+      - as_of_date
+      - requested_start_date
+      - requested_end_date
+      - period_start
+      - period_end
+      - observation_count
+      - min_observation_count
+      - coverage_status
+      - calculation_version
+      - benchmark_id
+      additionalProperties: false
+      description: 实际区间不得超出统计基准日；不足固定期限返回 null/insufficient，不能把短区间收益冒充完整周期。观测计数定义和门槛由数据支持提供。
+    CompanySummary:
+      type: object
+      properties:
+        company_id:
+          type: string
+          description: 稳定公司ID
+          minLength: 1
+          example: sample-company-001
+        name:
+          type: string
+          description: 公司显示名
+          minLength: 1
+          example: 示例公司（非真实数据）
+        full_name:
+          anyOf:
+          - type: string
+            description: ''
+          - type: 'null'
+        established_date:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        total_size_cny:
+          anyOf:
+          - type: string
+            description: 人民币元
+            pattern: ^\d+\.\d{2}$
+          - type: 'null'
+        size_date:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        manager_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        fund_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        equity_fund_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        fixed_income_fund_count:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        equity_average_return:
+          anyOf:
+          - type: string
+            description: 权益类平均收益，比例小数
+            pattern: ^-?\d+\.\d{6}$
+          - type: 'null'
+        fixed_income_average_return:
+          anyOf:
+          - type: string
+            description: 固收平均收益，比例小数
+            pattern: ^-?\d+\.\d{6}$
+          - type: 'null'
+        performance_period:
+          type: string
+          enum:
+          - 1y
+          - 3y
+        period_start:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        period_end:
+          anyOf:
+          - type: string
+            format: date
+            example: '2026-12-18'
+          - type: 'null'
+        aggregation_method:
+          anyOf:
+          - type: string
+            enum:
+            - equal_weight
+            - size_weight
+          - type: 'null'
+        share_class_policy:
+          anyOf:
+          - type: string
+            description: ''
+          - type: 'null'
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        metric_windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricWindow'
+      required:
+      - company_id
+      - name
+      - full_name
+      - established_date
+      - total_size_cny
+      - size_date
+      - manager_count
+      - fund_count
+      - equity_fund_count
+      - fixed_income_fund_count
+      - equity_average_return
+      - fixed_income_average_return
+      - performance_period
+      - period_start
+      - period_end
+      - aggregation_method
+      - share_class_policy
+      - meta
+      - metric_windows
+      additionalProperties: false
+      description: 规模范围、份额去重、公司分类及加权口径由数据支持提供；无有效样本时表现null且有效样本数0，数量来源未知为null。
+    CompanySummaryPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanySummary'
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          description: 当前筛选结果总条数
+          example: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      additionalProperties: false
+    CompanySummaryPageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/CompanySummaryPage'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+  responses:
+    Error400:
+      description: INVALID_ARGUMENT；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: INVALID_ARGUMENT
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+    Error401:
+      description: UNAUTHENTICATED；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: UNAUTHENTICATED
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+    Error403:
+      description: FORBIDDEN；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: FORBIDDEN
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+    Error404:
+      description: RESOURCE_NOT_FOUND；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: RESOURCE_NOT_FOUND
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+    Error409:
+      description: STATE_CONFLICT；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            conflict:
+              value:
+                code: STATE_CONFLICT
+                message: 当前状态不允许该操作
+                data: null
+                trace_id: sample-trace-001
+                timestamp: '2026-12-18T02:00:00Z'
+                details: []
+            complexFund:
+              value:
+                code: COMPLEX_FUND_FORBIDDEN
+                message: 结构复杂产品禁止入库
+                data: null
+                trace_id: sample-trace-001
+                timestamp: '2026-12-18T02:00:00Z'
+                details: []
+    Error422:
+      description: VALIDATION_ERROR；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_ERROR
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+    Error500:
+      description: INTERNAL_ERROR；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: INTERNAL_ERROR
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+    Error503:
+      description: DATA_UNAVAILABLE；422 也须转换 FastAPI 默认错误为统一包装
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: DATA_UNAVAILABLE
+            message: 示例错误信息
+            data: null
+            trace_id: sample-trace-001
+            timestamp: '2026-12-18T02:00:00Z'
+            details: []
+x-confirmation-source: 当前对话中用户说明：接口已经确认，以 docs/统一确认文档.md 为修订依据。
+x-requirements-document:
+  path: docs/统一确认文档.md
+  sha256: f42b173bd5f7cd0da27b502b72d20ba9e3f756d6c098da44e083ad8636d2fcb8
+  declared_version: 0.3.0-draft
+x-implementation-status: not-verified
+x-open-decisions:
+- 统一确认文档仍保留待定表述；此版本同步明确字段及业务规则，不代填团队签名。
+- 历史快照范围、认证部署与 CSRF 具体方案需由后端给出；保留原 Cookie 方案为部署选项，未经实际联调验证。
+- 年化基数、无风险利率、最低样本、基准映射、份额去重、权重与模型版本由数据支持返回真实元数据，无固定默认常数。
+- 经理、对比、诊断、组合、备选库列表、完整预警、K线及导出地址在原文明确为待定，本版不编造其操作契约。
+x-server-validation:
+- 数值比较使用十进制而非字符串字典序；区间含边界且最小值不大于最大值。
+- 输入字符串去首尾空白后校验长度和非空；不自动把数字/布尔值转为文本。
