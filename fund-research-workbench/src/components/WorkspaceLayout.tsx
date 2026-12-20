@@ -5,7 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { demoAccounts, type DemoRole } from '../auth/demoSession';
-import { researchModules } from '../config/navigation';
+import { researchModules, researcherModules } from '../config/navigation';
+import ComparisonBar from './ComparisonBar';
 
 export default function WorkspaceLayout() {
   const location = useLocation();
@@ -18,6 +19,7 @@ export default function WorkspaceLayout() {
     if (switchRole(role)) {
       // clear() cancels queries and discards the previous identity's cache.
       queryClient.clear();
+      if (role === 'researcher') navigate('/', { replace: true });
     }
   }
 
@@ -32,17 +34,24 @@ export default function WorkspaceLayout() {
       title="智投顾 · 基金研究"
       logo={<FundProjectionScreenOutlined style={{ color: '#245caa', fontSize: 28 }} />}
       layout="mix"
+      className="research-workspace"
+      siderWidth={208}
+      defaultCollapsed={false}
+      collapsed={false}
+      collapsedButtonRender={false}
+      contentWidth="Fluid"
       fixSiderbar
       fixedHeader
       location={{ pathname: location.pathname }}
       route={{ routes: [
         { path: '/', name: '投研工作台', icon: <DashboardOutlined /> },
-        ...researchModules.map(({ path, title }) => ({ path, name: title })),
+        ...(user?.role === 'researcher' ? researcherModules : researchModules).map(({ path, title }) => ({ path, name: title })),
       ] }}
       menuItemRender={(item, defaultDom) => <Link to={item.path ?? '/'}>{defaultDom}</Link>}
       actionsRender={() => [
         <Space key="session" size="middle" wrap>
           <Tag color="blue">演示环境</Tag>
+          <Typography.Text className="workspace-user">{user?.displayName}</Typography.Text>
           <Space size="small">
             <Typography.Text><UserOutlined /> 当前角色</Typography.Text>
             <Select<DemoRole>
@@ -57,6 +66,6 @@ export default function WorkspaceLayout() {
           <Button type="text" icon={<LogoutOutlined />} onClick={handleLogout}>退出登录</Button>
         </Space>,
       ]}
-    ><Outlet key={user?.username} /></ProLayout>
+    ><Outlet key={user?.username} /><ComparisonBar /></ProLayout>
   );
 }

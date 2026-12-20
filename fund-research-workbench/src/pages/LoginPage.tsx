@@ -15,7 +15,7 @@ export default function LoginPage() {
   const location = useLocation();
   const destination = getLoginDestination((location.state as { from?: unknown } | null)?.from);
 
-  if (user) return <Navigate to={destination} replace />;
+  if (user) return <Navigate to={user.role === 'researcher' ? '/' : destination} replace />;
 
   function handleLogin(values: LoginValues) {
     if (!login(values.username, values.password)) {
