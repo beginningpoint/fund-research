@@ -16,6 +16,7 @@ from .models import (
     Fund,
     Holding,
     Library,
+    LibraryHistory,
     Manager,
     Nav,
     Notice,
@@ -64,16 +65,36 @@ def seed(factory):
             )
         db.add_all(
             [
-                Company(company_id="c1", name="示例基金管理公司"),
-                Manager(manager_id="m1", name="示例经理甲"),
-                Manager(manager_id="m2", name="示例经理乙"),
+                Company(
+                    company_id="c1",
+                    name="示例基金管理公司",
+                    full_name="示例基金管理有限公司",
+                    established_date=date(2010, 1, 1),
+                    size_cny=1230000000,
+                    size_date=date(2026, 9, 30),
+                ),
+                Manager(
+                    manager_id="m1",
+                    name="示例经理甲",
+                    career_start=date(2017, 4, 1),
+                    education="硕士",
+                    representative_ids=["demo-01", "demo-02"],
+                    tenure_return=D("0.082"),
+                ),
+                Manager(
+                    manager_id="m2",
+                    name="示例经理乙",
+                    career_start=date(2024, 1, 1),
+                    education="博士",
+                    representative_ids=["demo-01"],
+                ),
                 Benchmark(benchmark_id="b1", name="模拟市场基准"),
             ]
         )
         db.flush()
         days = [
             DEMO_DAY - timedelta(days=i)
-            for i in range(400, -1, -1)
+            for i in range(1120, -1, -1)
             if (DEMO_DAY - timedelta(days=i)).weekday() < 5
         ]
         db.add_all(
@@ -105,7 +126,7 @@ def seed(factory):
                 rating="A",
                 subscription_status="open",
                 redemption_status="open",
-                is_complex=i == 3,
+                is_complex=None if i == 6 else i == 3,
                 complexity_reason="模拟结构复杂产品禁止入库" if i == 3 else None,
                 tags=["演示", kind],
                 source_name="DEMO",
@@ -118,7 +139,7 @@ def seed(factory):
             if i == 6:
                 continue
             for t, day in enumerate(days):
-                if day >= f.established_date:
+                if day >= f.established_date and (i != 2 or day >= date(2025, 10, 1)):
                     value = round(1 + t * 0.0005 + 0.012 * i * sin(t / 18), 6)
                     db.add(Nav(fund_id=key, nav_date=day, unit_nav=value, adjusted_nav=value))
             if i != 5:
@@ -177,8 +198,14 @@ def seed(factory):
                 body_text="这是接口联调示例，不是真实基金公告。",
             )
         )
-        db.add(Library(fund_id="demo-04", due_diligence="模拟在库样本"))
-        db.add(Rule(metric="latest_size_cny", threshold=50000000))
+        entry = dict(
+            library_entry_id="entry-04",
+            fund_id="demo-04",
+            due_diligence="模拟在库样本",
+            entered_at=now(),
+        )
+        db.add_all([Library(**entry), LibraryHistory(**entry)])
+        db.add(Rule(metric="latest_size_cny", comparison="lt", threshold=50000000))
         state = db.get(SyncState, 1)
         state.data_date, state.last_success_at = DEMO_DAY, now()
         db.flush()

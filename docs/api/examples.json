@@ -1,5 +1,5 @@
 {
-  "status": "integration_candidate",
+  "status": "integration",
   "synthetic_examples": true,
   "note": "仅验证结构，不是真实基金、公告、用户或金融计算结果。登录请求有意不附账号密码样例。",
   "operations": [
@@ -13,12 +13,12 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "user_id": "sample-user-001",
-          "display_name": "示例投研人员",
+          "user_id": "demo-r1",
+          "display_name": "演示研究员甲",
           "role": "researcher"
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "1615a0194bee47eeacfa3343a98cab0e",
+        "timestamp": "2026-12-21T11:57:39.617896Z"
       }
     },
     {
@@ -31,28 +31,12 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "user_id": "sample-user-001",
-          "display_name": "示例投研人员",
+          "user_id": "demo-r1",
+          "display_name": "演示研究员甲",
           "role": "researcher"
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/logout",
-      "operation_id": "logout",
-      "request_body": null,
-      "success_status": 200,
-      "response": {
-        "code": "OK",
-        "message": "成功",
-        "data": {
-          "completed": true
-        },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "5bcb83bcc9964f999b0ba92cf56444b3",
+        "timestamp": "2026-12-21T11:57:40.221072Z"
       }
     },
     {
@@ -67,44 +51,203 @@
         "data": {
           "items": [
             {
-              "fund_id": "sample-fund-001",
-              "fund_code": "SAMPLE0001",
-              "fund_name": "示例基金（非真实数据）",
-              "fund_type": null,
-              "risk_level": null,
-              "nav_date": null,
-              "unit_nav": null,
-              "daily_return": null,
-              "return_1y": null,
-              "max_drawdown": null,
-              "latest_size_cny": null,
-              "rating": null,
+              "fund_id": "demo-01",
+              "fund_code": "000001",
+              "fund_name": "模拟成长基金",
+              "fund_type": "equity",
+              "risk_level": "R1",
+              "rating": "A",
+              "is_complex": false,
+              "complexity_reason": null,
+              "established_date": "2020-01-01",
               "in_library": false,
               "is_watched": false,
-              "is_complex": false
+              "has_alert": false,
+              "nav_date": "2026-12-18",
+              "unit_nav": "1.4054",
+              "daily_return": "0.000786",
+              "latest_size_cny": "200000000.00",
+              "latest_size_date": "2026-09-30",
+              "is_mini": false,
+              "company": {
+                "company_id": "c1",
+                "name": "示例基金管理公司"
+              },
+              "managers": [
+                {
+                  "manager_id": "m1",
+                  "name": "示例经理甲",
+                  "start_date": "2020-01-01"
+                },
+                {
+                  "manager_id": "m2",
+                  "name": "示例经理乙",
+                  "start_date": "2024-01-01"
+                }
+              ],
+              "management_fee_rate": "0.012000",
+              "custody_fee_rate": "0.001500",
+              "metrics": {
+                "return_1m": "0.017830",
+                "return_3m": "0.027612",
+                "return_6m": "0.057920",
+                "return_1y": "0.117522",
+                "return_3y": "0.381429",
+                "annualized_return": "0.117522",
+                "excess_return": "0.043772",
+                "peer_percentile": null,
+                "annualized_volatility": "0.005680",
+                "max_drawdown": "0.002183",
+                "downside_risk": "0.000640",
+                "top10_concentration": null,
+                "sharpe": null,
+                "sortino": null,
+                "calmar": "53.836617",
+                "information_ratio": null,
+                "manager_tenure_years": null,
+                "selection_score": null,
+                "timing_score": null,
+                "max_drawdown_date": "2026-05-01",
+                "recovery_date": "2026-05-21",
+                "recovery_status": "recovered",
+                "manager_total_size_cny": null,
+                "largest_industry": null
+              },
+              "metric_windows": [
+                {
+                  "metric_keys": [
+                    "metrics.return_1m"
+                  ],
+                  "period_key": "1m",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2026-11-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 23,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_3m"
+                  ],
+                  "period_key": "3m",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2026-09-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-09-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 66,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_6m"
+                  ],
+                  "period_key": "6m",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2026-06-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-06-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 132,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_1y"
+                  ],
+                  "period_key": "1y",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2025-12-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2025-12-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 262,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_3y"
+                  ],
+                  "period_key": "3y",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2023-12-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2023-12-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 785,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.annualized_return",
+                    "metrics.annualized_volatility",
+                    "metrics.max_drawdown",
+                    "metrics.downside_risk",
+                    "metrics.excess_return",
+                    "metrics.calmar"
+                  ],
+                  "period_key": "1y",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2025-12-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2025-12-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 262,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": "b1"
+                }
+              ],
+              "metric_period": "1y",
+              "period_start": "2025-12-18",
+              "period_end": "2026-12-18",
+              "max_drawdown": "0.002183",
+              "sharpe": null,
+              "annualized_return": "0.117522",
+              "annualized_volatility": "0.005680",
+              "return_1m": "0.017830",
+              "return_3m": "0.027612",
+              "return_6m": "0.057920",
+              "return_1y": "0.117522",
+              "return_3y": "0.381429"
             }
           ],
+          "total": 1,
           "page": 1,
           "page_size": 20,
-          "total": 1,
           "meta": {
             "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
             "data_status": "partial",
             "missing_fields": [
-              "items[0].fund_type",
-              "items[0].risk_level",
-              "items[0].nav_date",
-              "items[0].unit_nav",
-              "items[0].daily_return",
-              "items[0].return_1y",
-              "items[0].max_drawdown",
-              "items[0].latest_size_cny",
-              "items[0].rating"
+              "items[0].sharpe"
             ]
-          }
+          },
+          "metric_period": "1y",
+          "as_of_date": "2026-12-18"
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "1afe62f29192490dbdc19f07d27a1f6a",
+        "timestamp": "2026-12-21T11:57:40.271264Z"
       }
     },
     {
@@ -118,121 +261,369 @@
         "message": "成功",
         "data": {
           "fund": {
-            "fund_id": "sample-fund-001",
-            "fund_code": "SAMPLE0001",
-            "fund_name": "示例基金（非真实数据）",
-            "fund_type": null,
-            "risk_level": null,
-            "nav_date": null,
-            "unit_nav": null,
-            "daily_return": null,
-            "return_1y": null,
-            "max_drawdown": null,
-            "latest_size_cny": null,
-            "rating": null,
+            "fund_id": "demo-01",
+            "fund_code": "000001",
+            "fund_name": "模拟成长基金",
+            "fund_type": "equity",
+            "risk_level": "R1",
+            "rating": "A",
+            "is_complex": false,
+            "complexity_reason": null,
+            "established_date": "2020-01-01",
             "in_library": false,
             "is_watched": false,
-            "is_complex": false
+            "has_alert": false,
+            "nav_date": "2026-12-18",
+            "unit_nav": "1.4054",
+            "daily_return": "0.000786",
+            "latest_size_cny": "200000000.00",
+            "latest_size_date": "2026-09-30",
+            "is_mini": false,
+            "company": {
+              "company_id": "c1",
+              "name": "示例基金管理公司"
+            },
+            "managers": [
+              {
+                "manager_id": "m1",
+                "name": "示例经理甲",
+                "start_date": "2020-01-01"
+              },
+              {
+                "manager_id": "m2",
+                "name": "示例经理乙",
+                "start_date": "2024-01-01"
+              }
+            ],
+            "management_fee_rate": "0.012000",
+            "custody_fee_rate": "0.001500",
+            "metrics": {
+              "return_1m": "0.017830",
+              "return_3m": "0.027612",
+              "return_6m": "0.057920",
+              "return_1y": "0.117522",
+              "return_3y": "0.381429",
+              "annualized_return": "0.117522",
+              "excess_return": "0.043772",
+              "peer_percentile": null,
+              "annualized_volatility": "0.005680",
+              "max_drawdown": "0.002183",
+              "downside_risk": "0.000640",
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": "53.836617",
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": "2026-05-01",
+              "recovery_date": "2026-05-21",
+              "recovery_status": "recovered",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "metrics.return_1m"
+                ],
+                "period_key": "1m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-18",
+                "period_end": "2026-12-18",
+                "observation_count": 23,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3m"
+                ],
+                "period_key": "3m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-09-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-09-18",
+                "period_end": "2026-12-18",
+                "observation_count": 66,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_6m"
+                ],
+                "period_key": "6m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-06-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-06-18",
+                "period_end": "2026-12-18",
+                "observation_count": 132,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_1y"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 262,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3y"
+                ],
+                "period_key": "3y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2023-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2023-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 785,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.annualized_return",
+                  "metrics.annualized_volatility",
+                  "metrics.max_drawdown",
+                  "metrics.downside_risk",
+                  "metrics.excess_return",
+                  "metrics.calmar"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 262,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": "b1"
+              }
+            ],
+            "metric_period": "1y",
+            "period_start": "2025-12-18",
+            "period_end": "2026-12-18",
+            "max_drawdown": "0.002183",
+            "sharpe": null,
+            "annualized_return": "0.117522",
+            "annualized_volatility": "0.005680",
+            "return_1m": "0.017830",
+            "return_3m": "0.027612",
+            "return_6m": "0.057920",
+            "return_1y": "0.117522",
+            "return_3y": "0.381429"
           },
-          "meta": {
-            "data_date": null,
-            "data_status": "partial",
-            "missing_fields": [
-              "fund.fund_type",
-              "fund.risk_level",
-              "fund.nav_date",
-              "fund.unit_nav",
-              "fund.daily_return",
-              "fund.return_1y",
-              "fund.max_drawdown",
-              "fund.latest_size_cny",
-              "fund.rating",
-              "established_date",
-              "company",
-              "managers[0].start_date",
-              "management_fee_rate",
-              "custody_fee_rate",
-              "latest_size_date",
-              "average_size_4q_cny",
-              "is_mini",
-              "period_start",
-              "period_end",
-              "metrics.return_1m",
-              "metrics.return_3m",
-              "metrics.return_6m",
-              "metrics.return_1y",
-              "metrics.return_3y",
-              "metrics.annualized_return",
-              "metrics.excess_return",
-              "metrics.peer_percentile",
-              "metrics.annualized_volatility",
-              "metrics.max_drawdown",
-              "metrics.downside_risk",
-              "metrics.top10_concentration",
-              "metrics.sharpe",
-              "metrics.sortino",
-              "metrics.calmar",
-              "metrics.information_ratio",
-              "metrics.manager_tenure_years",
-              "metrics.selection_score",
-              "metrics.timing_score",
-              "metrics.max_drawdown_date",
-              "metrics.recovery_date",
-              "metrics.manager_total_size_cny",
-              "metrics.largest_industry"
-            ]
-          },
-          "established_date": null,
           "subscription_status": "open",
           "redemption_status": "open",
-          "company": null,
+          "tags": [
+            "演示",
+            "equity"
+          ],
+          "established_date": "2020-01-01",
+          "company": {
+            "company_id": "c1",
+            "name": "示例基金管理公司"
+          },
           "managers": [
             {
-              "manager_id": "sample-manager-001",
-              "name": "示例经理",
-              "start_date": null
+              "manager_id": "m1",
+              "name": "示例经理甲",
+              "start_date": "2020-01-01"
+            },
+            {
+              "manager_id": "m2",
+              "name": "示例经理乙",
+              "start_date": "2024-01-01"
             }
           ],
-          "management_fee_rate": null,
-          "custody_fee_rate": null,
-          "latest_size_date": null,
-          "average_size_4q_cny": null,
-          "is_mini": null,
+          "management_fee_rate": "0.012000",
+          "custody_fee_rate": "0.001500",
+          "latest_size_date": "2026-09-30",
+          "is_mini": false,
           "complexity_reason": null,
-          "tags": [
-            "示例标签"
-          ],
-          "period_start": null,
-          "period_end": null,
+          "period_start": "2025-12-18",
+          "period_end": "2026-12-18",
           "metrics": {
-            "return_1m": null,
-            "return_3m": null,
-            "return_6m": null,
-            "return_1y": null,
-            "return_3y": null,
-            "annualized_return": null,
-            "excess_return": null,
+            "return_1m": "0.017830",
+            "return_3m": "0.027612",
+            "return_6m": "0.057920",
+            "return_1y": "0.117522",
+            "return_3y": "0.381429",
+            "annualized_return": "0.117522",
+            "excess_return": "0.043772",
             "peer_percentile": null,
-            "annualized_volatility": null,
-            "max_drawdown": null,
-            "downside_risk": null,
+            "annualized_volatility": "0.005680",
+            "max_drawdown": "0.002183",
+            "downside_risk": "0.000640",
             "top10_concentration": null,
             "sharpe": null,
             "sortino": null,
-            "calmar": null,
+            "calmar": "53.836617",
             "information_ratio": null,
             "manager_tenure_years": null,
             "selection_score": null,
             "timing_score": null,
-            "max_drawdown_date": null,
-            "recovery_date": null,
-            "recovery_status": "unknown",
+            "max_drawdown_date": "2026-05-01",
+            "recovery_date": "2026-05-21",
+            "recovery_status": "recovered",
             "manager_total_size_cny": null,
             "largest_industry": null
+          },
+          "metric_period": "1y",
+          "metric_windows": [
+            {
+              "metric_keys": [
+                "metrics.return_1m"
+              ],
+              "period_key": "1m",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2026-11-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2026-11-18",
+              "period_end": "2026-12-18",
+              "observation_count": 23,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            },
+            {
+              "metric_keys": [
+                "metrics.return_3m"
+              ],
+              "period_key": "3m",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2026-09-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2026-09-18",
+              "period_end": "2026-12-18",
+              "observation_count": 66,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            },
+            {
+              "metric_keys": [
+                "metrics.return_6m"
+              ],
+              "period_key": "6m",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2026-06-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2026-06-18",
+              "period_end": "2026-12-18",
+              "observation_count": 132,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            },
+            {
+              "metric_keys": [
+                "metrics.return_1y"
+              ],
+              "period_key": "1y",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2025-12-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2025-12-18",
+              "period_end": "2026-12-18",
+              "observation_count": 262,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            },
+            {
+              "metric_keys": [
+                "metrics.return_3y"
+              ],
+              "period_key": "3y",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2023-12-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2023-12-18",
+              "period_end": "2026-12-18",
+              "observation_count": 785,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            },
+            {
+              "metric_keys": [
+                "metrics.annualized_return",
+                "metrics.annualized_volatility",
+                "metrics.max_drawdown",
+                "metrics.downside_risk",
+                "metrics.excess_return",
+                "metrics.calmar"
+              ],
+              "period_key": "1y",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2025-12-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2025-12-18",
+              "period_end": "2026-12-18",
+              "observation_count": 262,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": "b1"
+            }
+          ],
+          "average_size_4q_cny": "200000000.00",
+          "as_of_date": "2026-12-18",
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
+            "data_status": "partial",
+            "missing_fields": [
+              "fund.sharpe",
+              "metrics.peer_percentile",
+              "metrics.top10_concentration",
+              "metrics.sharpe",
+              "metrics.sortino",
+              "metrics.information_ratio",
+              "metrics.manager_tenure_years",
+              "metrics.selection_score",
+              "metrics.timing_score",
+              "metrics.manager_total_size_cny",
+              "metrics.largest_industry"
+            ]
           }
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "e03413343f3c4b5796bfe7d4e1e692ac",
+        "timestamp": "2026-12-21T11:57:40.333424Z"
       }
     },
     {
@@ -245,33 +636,59 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "meta": {
-            "data_date": null,
-            "data_status": "partial",
-            "missing_fields": [
-              "benchmark_id",
-              "benchmark_name",
-              "series[0].fund_total_return",
-              "series[0].benchmark_total_return",
-              "series[0].excess_return",
-              "radar[0].score",
-              "radar[1].score",
-              "radar[2].score",
-              "radar[3].score",
-              "radar[4].score",
-              "peer_category",
-              "peer_count",
-              "peer_percentile"
-            ]
-          },
-          "benchmark_id": null,
-          "benchmark_name": null,
+          "period_start": "2026-12-15",
+          "period_end": "2026-12-18",
+          "as_of_date": "2026-12-18",
+          "metric_windows": [
+            {
+              "metric_keys": [
+                "metrics.annualized_return",
+                "metrics.annualized_volatility",
+                "metrics.max_drawdown",
+                "metrics.downside_risk",
+                "metrics.excess_return",
+                "metrics.calmar"
+              ],
+              "period_key": "custom",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2026-12-15",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2026-12-15",
+              "period_end": "2026-12-18",
+              "observation_count": 4,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            }
+          ],
+          "scoring_version": null,
+          "benchmark_id": "b1",
+          "benchmark_name": "模拟市场基准",
           "series": [
             {
+              "date": "2026-12-15",
+              "fund_total_return": "0.000000",
+              "benchmark_total_return": "0.000000",
+              "excess_return": "0.000000"
+            },
+            {
+              "date": "2026-12-16",
+              "fund_total_return": "0.000807",
+              "benchmark_total_return": "0.000263",
+              "excess_return": "0.000544"
+            },
+            {
+              "date": "2026-12-17",
+              "fund_total_return": "0.001606",
+              "benchmark_total_return": "0.000527",
+              "excess_return": "0.001080"
+            },
+            {
               "date": "2026-12-18",
-              "fund_total_return": null,
-              "benchmark_total_return": null,
-              "excess_return": null
+              "fund_total_return": "0.002394",
+              "benchmark_total_return": "0.000790",
+              "excess_return": "0.001604"
             }
           ],
           "radar": [
@@ -299,11 +716,27 @@
           "peer_category": null,
           "peer_count": null,
           "peer_percentile": null,
-          "period_start": "2026-12-18",
-          "period_end": "2026-12-18"
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
+            "data_status": "partial",
+            "missing_fields": [
+              "scoring_version",
+              "peer_category",
+              "peer_count",
+              "peer_percentile",
+              "radar[0].score",
+              "radar[1].score",
+              "radar[2].score",
+              "radar[3].score",
+              "radar[4].score"
+            ]
+          }
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "93f79794ec6f47159ba18301b346b148",
+        "timestamp": "2026-12-21T11:57:40.399346Z"
       }
     },
     {
@@ -316,21 +749,17 @@
         "code": "OK",
         "message": "成功",
         "data": {
+          "period_start": "2026-12-15",
+          "period_end": "2026-12-18",
           "meta": {
-            "data_date": null,
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
             "data_status": "partial",
             "missing_fields": [
-              "metrics.return_1m",
-              "metrics.return_3m",
-              "metrics.return_6m",
-              "metrics.return_1y",
-              "metrics.return_3y",
               "metrics.annualized_return",
-              "metrics.excess_return",
               "metrics.peer_percentile",
-              "metrics.annualized_volatility",
-              "metrics.max_drawdown",
-              "metrics.downside_risk",
               "metrics.top10_concentration",
               "metrics.sharpe",
               "metrics.sortino",
@@ -342,23 +771,21 @@
               "metrics.max_drawdown_date",
               "metrics.recovery_date",
               "metrics.manager_total_size_cny",
-              "metrics.largest_industry",
-              "returns[0].return",
-              "drawdowns[0].drawdown"
+              "metrics.largest_industry"
             ]
           },
           "metrics": {
-            "return_1m": null,
-            "return_3m": null,
-            "return_6m": null,
-            "return_1y": null,
-            "return_3y": null,
+            "return_1m": "0.017830",
+            "return_3m": "0.027612",
+            "return_6m": "0.057920",
+            "return_1y": "0.117522",
+            "return_3y": "0.381429",
             "annualized_return": null,
-            "excess_return": null,
+            "excess_return": "0.001604",
             "peer_percentile": null,
-            "annualized_volatility": null,
-            "max_drawdown": null,
-            "downside_risk": null,
+            "annualized_volatility": "0.000169",
+            "max_drawdown": "0.000000",
+            "downside_risk": "0.000000",
             "top10_concentration": null,
             "sharpe": null,
             "sortino": null,
@@ -373,25 +800,66 @@
             "manager_total_size_cny": null,
             "largest_industry": null
           },
+          "metric_period": "custom",
+          "metric_windows": [
+            {
+              "metric_keys": [
+                "metrics.annualized_return",
+                "metrics.annualized_volatility",
+                "metrics.max_drawdown",
+                "metrics.downside_risk",
+                "metrics.excess_return",
+                "metrics.calmar"
+              ],
+              "period_key": "custom",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2026-12-15",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2026-12-15",
+              "period_end": "2026-12-18",
+              "observation_count": 4,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            }
+          ],
+          "as_of_date": "2026-12-18",
           "returns": [
             {
               "year": 2026,
               "month": null,
-              "return": null,
+              "return": "0.003211",
+              "is_complete_period": false
+            },
+            {
+              "year": 2026,
+              "month": 12,
+              "return": "0.003211",
               "is_complete_period": false
             }
           ],
           "drawdowns": [
             {
+              "date": "2026-12-15",
+              "drawdown": "0.000000"
+            },
+            {
+              "date": "2026-12-16",
+              "drawdown": "0.000000"
+            },
+            {
+              "date": "2026-12-17",
+              "drawdown": "0.000000"
+            },
+            {
               "date": "2026-12-18",
-              "drawdown": null
+              "drawdown": "0.000000"
             }
-          ],
-          "period_start": "2026-12-18",
-          "period_end": "2026-12-18"
+          ]
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "f82b63e7dab345cca0e55c268476c994",
+        "timestamp": "2026-12-21T11:57:40.506964Z"
       }
     },
     {
@@ -404,43 +872,62 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "meta": {
-            "data_date": null,
-            "data_status": "partial",
-            "missing_fields": [
-              "report_date",
-              "disclosed_at",
-              "asset_allocation[0].weight",
-              "industries[0].weight",
-              "top_holdings[0].weight",
-              "top_holdings[0].market_value_cny"
-            ]
-          },
-          "report_date": null,
-          "disclosed_at": null,
+          "report_date": "2026-09-30",
+          "top10_concentration": "0.080000",
+          "metric_windows": [
+            {
+              "metric_keys": [
+                "top10_concentration"
+              ],
+              "period_key": "report_period",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2026-09-30",
+              "requested_end_date": "2026-09-30",
+              "period_start": "2026-09-30",
+              "period_end": "2026-09-30",
+              "observation_count": 1,
+              "min_observation_count": 1,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            }
+          ],
+          "disclosed_at": "2026-10-20",
           "asset_allocation": [
             {
               "asset_type": "equity",
-              "weight": null
+              "weight": "0.850000"
+            },
+            {
+              "asset_type": "cash",
+              "weight": "0.150000"
             }
           ],
           "industries": [
             {
-              "industry_name": "示例文本",
-              "weight": null
+              "industry_name": "模拟行业",
+              "weight": "0.850000"
             }
           ],
           "top_holdings": [
             {
-              "security_code": "SAMPLE.STOCK",
-              "security_name": "示例证券",
-              "weight": null,
-              "market_value_cny": null
+              "security_code": "DEMO.SH",
+              "security_name": "模拟证券",
+              "weight": "0.080000",
+              "market_value_cny": "16000000.00"
             }
-          ]
+          ],
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
+            "data_status": "ready",
+            "missing_fields": []
+          }
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "e738af2fc827428884d2faf2b4ac2055",
+        "timestamp": "2026-12-21T11:57:40.570103Z"
       }
     },
     {
@@ -453,32 +940,51 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "meta": {
-            "data_date": null,
-            "data_status": "partial",
-            "missing_fields": [
-              "model_name",
-              "period_start",
-              "period_end",
-              "selection_score",
-              "timing_score",
-              "style_exposures[0].exposure"
-            ]
-          },
-          "model_name": null,
-          "period_start": null,
-          "period_end": null,
-          "selection_score": null,
-          "timing_score": null,
+          "model_name": "示例模型 v1",
+          "model_version": null,
+          "as_of_date": "2026-12-18",
+          "metric_windows": [
+            {
+              "metric_keys": [
+                "selection_score",
+                "timing_score"
+              ],
+              "period_key": "1y",
+              "as_of_date": "2026-12-18",
+              "requested_start_date": "2025-12-18",
+              "requested_end_date": "2026-12-18",
+              "period_start": "2025-12-18",
+              "period_end": "2026-12-18",
+              "observation_count": 262,
+              "min_observation_count": 2,
+              "coverage_status": "full",
+              "calculation_version": "t4-local-v1",
+              "benchmark_id": null
+            }
+          ],
+          "period_start": "2025-12-18",
+          "period_end": "2026-12-18",
+          "selection_score": "0.012000",
+          "timing_score": "-0.002000",
           "style_exposures": [
             {
-              "factor": "示例文本",
-              "exposure": null
+              "factor": "模拟成长",
+              "exposure": "0.350000"
             }
-          ]
+          ],
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
+            "data_status": "partial",
+            "missing_fields": [
+              "model_version"
+            ]
+          }
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "e2fa564ae93047c482af7d1bae6db13c",
+        "timestamp": "2026-12-21T11:57:40.587588Z"
       }
     },
     {
@@ -491,26 +997,29 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "items": [
-            {
-              "announcement_id": "sample-announcement-001",
-              "fund_id": "sample-fund-001",
-              "title": "示例公告（非真实公告）",
-              "published_date": "2026-12-18",
-              "source_name": "示例来源"
-            }
-          ],
           "page": 1,
           "page_size": 20,
           "total": 1,
+          "items": [
+            {
+              "announcement_id": "n1",
+              "fund_id": "demo-01",
+              "title": "模拟季报",
+              "published_date": "2026-10-20",
+              "source_name": "演示数据"
+            }
+          ],
           "meta": {
             "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
             "data_status": "ready",
             "missing_fields": []
           }
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "5a473e6358ef4e9cb823fe8a4bce93dd",
+        "timestamp": "2026-12-21T11:57:40.620038Z"
       }
     },
     {
@@ -524,17 +1033,216 @@
         "message": "成功",
         "data": {
           "summary": {
-            "announcement_id": "sample-announcement-001",
-            "fund_id": "sample-fund-001",
-            "title": "示例公告（非真实公告）",
-            "published_date": "2026-12-18",
-            "source_name": "示例来源"
+            "announcement_id": "n1",
+            "fund_id": "demo-01",
+            "title": "模拟季报",
+            "published_date": "2026-10-20",
+            "source_name": "演示数据"
           },
-          "body_text": "仅用于说明正文结构，非真实公告。",
-          "source_url": "https://example.invalid/announcement"
+          "body_text": "这是接口联调示例，不是真实基金公告。",
+          "source_url": "https://example.invalid/n1"
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "50e1cc0b0d5448b190d252a6be699e47",
+        "timestamp": "2026-12-21T11:57:40.677581Z"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/watchlist/{fund_id}",
+      "operation_id": "upsertWatch",
+      "request_body": {
+        "note": "跟踪"
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "fund": {
+            "fund_id": "demo-01",
+            "fund_code": "000001",
+            "fund_name": "模拟成长基金",
+            "fund_type": "equity",
+            "risk_level": "R1",
+            "rating": "A",
+            "is_complex": false,
+            "complexity_reason": null,
+            "established_date": "2020-01-01",
+            "in_library": false,
+            "is_watched": true,
+            "has_alert": false,
+            "nav_date": "2026-12-18",
+            "unit_nav": "1.4054",
+            "daily_return": "0.000786",
+            "latest_size_cny": "200000000.00",
+            "latest_size_date": "2026-09-30",
+            "is_mini": false,
+            "company": {
+              "company_id": "c1",
+              "name": "示例基金管理公司"
+            },
+            "managers": [
+              {
+                "manager_id": "m1",
+                "name": "示例经理甲",
+                "start_date": "2020-01-01"
+              },
+              {
+                "manager_id": "m2",
+                "name": "示例经理乙",
+                "start_date": "2024-01-01"
+              }
+            ],
+            "management_fee_rate": "0.012000",
+            "custody_fee_rate": "0.001500",
+            "metrics": {
+              "return_1m": "0.017830",
+              "return_3m": "0.027612",
+              "return_6m": "0.057920",
+              "return_1y": "0.117522",
+              "return_3y": "0.381429",
+              "annualized_return": "0.117522",
+              "excess_return": "0.043772",
+              "peer_percentile": null,
+              "annualized_volatility": "0.005680",
+              "max_drawdown": "0.002183",
+              "downside_risk": "0.000640",
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": "53.836617",
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": "2026-05-01",
+              "recovery_date": "2026-05-21",
+              "recovery_status": "recovered",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "metrics.return_1m"
+                ],
+                "period_key": "1m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-18",
+                "period_end": "2026-12-18",
+                "observation_count": 23,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3m"
+                ],
+                "period_key": "3m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-09-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-09-18",
+                "period_end": "2026-12-18",
+                "observation_count": 66,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_6m"
+                ],
+                "period_key": "6m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-06-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-06-18",
+                "period_end": "2026-12-18",
+                "observation_count": 132,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_1y"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 262,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3y"
+                ],
+                "period_key": "3y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2023-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2023-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 785,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.annualized_return",
+                  "metrics.annualized_volatility",
+                  "metrics.max_drawdown",
+                  "metrics.downside_risk",
+                  "metrics.excess_return",
+                  "metrics.calmar"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 262,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": "b1"
+              }
+            ],
+            "metric_period": "1y",
+            "period_start": "2025-12-18",
+            "period_end": "2026-12-18",
+            "max_drawdown": "0.002183",
+            "sharpe": null,
+            "annualized_return": "0.117522",
+            "annualized_volatility": "0.005680",
+            "return_1m": "0.017830",
+            "return_3m": "0.027612",
+            "return_6m": "0.057920",
+            "return_1y": "0.117522",
+            "return_3y": "0.381429"
+          },
+          "note": "跟踪",
+          "created_at": "2026-12-21T11:57:40.686243Z",
+          "updated_at": "2026-12-21T11:57:40.685774Z"
+        },
+        "trace_id": "04272568171c49fe95781951a65fea3d",
+        "timestamp": "2026-12-21T11:57:40.709362Z"
       }
     },
     {
@@ -550,70 +1258,195 @@
           "items": [
             {
               "fund": {
-                "fund_id": "sample-fund-001",
-                "fund_code": "SAMPLE0001",
-                "fund_name": "示例基金（非真实数据）",
-                "fund_type": null,
-                "risk_level": null,
-                "nav_date": null,
-                "unit_nav": null,
-                "daily_return": null,
-                "return_1y": null,
-                "max_drawdown": null,
-                "latest_size_cny": null,
-                "rating": null,
+                "fund_id": "demo-01",
+                "fund_code": "000001",
+                "fund_name": "模拟成长基金",
+                "fund_type": "equity",
+                "risk_level": "R1",
+                "rating": "A",
+                "is_complex": false,
+                "complexity_reason": null,
+                "established_date": "2020-01-01",
                 "in_library": false,
                 "is_watched": true,
-                "is_complex": false
+                "has_alert": false,
+                "nav_date": "2026-12-18",
+                "unit_nav": "1.4054",
+                "daily_return": "0.000786",
+                "latest_size_cny": "200000000.00",
+                "latest_size_date": "2026-09-30",
+                "is_mini": false,
+                "company": {
+                  "company_id": "c1",
+                  "name": "示例基金管理公司"
+                },
+                "managers": [
+                  {
+                    "manager_id": "m1",
+                    "name": "示例经理甲",
+                    "start_date": "2020-01-01"
+                  },
+                  {
+                    "manager_id": "m2",
+                    "name": "示例经理乙",
+                    "start_date": "2024-01-01"
+                  }
+                ],
+                "management_fee_rate": "0.012000",
+                "custody_fee_rate": "0.001500",
+                "metrics": {
+                  "return_1m": "0.017830",
+                  "return_3m": "0.027612",
+                  "return_6m": "0.057920",
+                  "return_1y": "0.117522",
+                  "return_3y": "0.381429",
+                  "annualized_return": "0.117522",
+                  "excess_return": "0.043772",
+                  "peer_percentile": null,
+                  "annualized_volatility": "0.005680",
+                  "max_drawdown": "0.002183",
+                  "downside_risk": "0.000640",
+                  "top10_concentration": null,
+                  "sharpe": null,
+                  "sortino": null,
+                  "calmar": "53.836617",
+                  "information_ratio": null,
+                  "manager_tenure_years": null,
+                  "selection_score": null,
+                  "timing_score": null,
+                  "max_drawdown_date": "2026-05-01",
+                  "recovery_date": "2026-05-21",
+                  "recovery_status": "recovered",
+                  "manager_total_size_cny": null,
+                  "largest_industry": null
+                },
+                "metric_windows": [
+                  {
+                    "metric_keys": [
+                      "metrics.return_1m"
+                    ],
+                    "period_key": "1m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-11-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 23,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3m"
+                    ],
+                    "period_key": "3m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-09-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-09-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 66,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_6m"
+                    ],
+                    "period_key": "6m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-06-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-06-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 132,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_1y"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3y"
+                    ],
+                    "period_key": "3y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2023-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2023-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 785,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.annualized_return",
+                      "metrics.annualized_volatility",
+                      "metrics.max_drawdown",
+                      "metrics.downside_risk",
+                      "metrics.excess_return",
+                      "metrics.calmar"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": "b1"
+                  }
+                ],
+                "metric_period": "1y",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "max_drawdown": "0.002183",
+                "sharpe": null,
+                "annualized_return": "0.117522",
+                "annualized_volatility": "0.005680",
+                "return_1m": "0.017830",
+                "return_3m": "0.027612",
+                "return_6m": "0.057920",
+                "return_1y": "0.117522",
+                "return_3y": "0.381429"
               },
-              "note": "示例研究备注",
-              "created_at": "2026-12-18T02:00:00Z",
-              "updated_at": "2026-12-18T02:00:00Z"
+              "note": "更新",
+              "created_at": "2026-12-21T11:57:40.686243Z",
+              "updated_at": "2026-12-21T11:57:40.721079Z"
             }
           ],
+          "total": 1,
           "page": 1,
-          "page_size": 20,
-          "total": 1
+          "page_size": 20
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
-      }
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/watchlist/{fund_id}",
-      "operation_id": "upsertWatch",
-      "request_body": {
-        "note": "示例研究备注"
-      },
-      "success_status": 200,
-      "response": {
-        "code": "OK",
-        "message": "成功",
-        "data": {
-          "fund": {
-            "fund_id": "sample-fund-001",
-            "fund_code": "SAMPLE0001",
-            "fund_name": "示例基金（非真实数据）",
-            "fund_type": null,
-            "risk_level": null,
-            "nav_date": null,
-            "unit_nav": null,
-            "daily_return": null,
-            "return_1y": null,
-            "max_drawdown": null,
-            "latest_size_cny": null,
-            "rating": null,
-            "in_library": false,
-            "is_watched": true,
-            "is_complex": false
-          },
-          "note": "示例研究备注",
-          "created_at": "2026-12-18T02:00:00Z",
-          "updated_at": "2026-12-18T02:00:00Z"
-        },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "b5e7928b003341e6aa5cff4710e4c28e",
+        "timestamp": "2026-12-21T11:57:40.758324Z"
       }
     },
     {
@@ -628,8 +1461,8 @@
         "data": {
           "completed": true
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "9d3d1124af6b4cec9779818ba3a651e3",
+        "timestamp": "2026-12-21T11:57:40.811633Z"
       }
     },
     {
@@ -637,63 +1470,32 @@
       "path": "/api/v1/library-applications",
       "operation_id": "createApplication",
       "request_body": {
-        "fund_id": "sample-fund-001",
+        "fund_id": "demo-01",
+        "reason": "测试理由",
         "request_type": "entry",
-        "reason": "示例申请理由，非投资结论",
-        "due_diligence": "示例尽调摘要，非真实报告"
+        "due_diligence": "已完成"
       },
       "success_status": 201,
       "response": {
         "code": "OK",
         "message": "成功",
         "data": {
-          "application_id": "sample-application-001",
-          "fund_id": "sample-fund-001",
+          "application_id": "92cbb561b23d450aaa771d2e1124f018",
+          "fund_id": "demo-01",
           "request_type": "entry",
           "status": "pending",
-          "reason": "示例申请理由，非投资结论",
-          "due_diligence": "示例尽调摘要，非真实报告",
-          "applicant_id": "sample-user-001",
+          "alert_id": null,
+          "library_entry_id": null,
+          "reason": "测试理由",
+          "due_diligence": "已完成",
+          "applicant_id": "demo-r1",
           "reviewer_id": null,
           "decision_comment": null,
-          "created_at": "2026-12-18T02:00:00Z",
+          "created_at": "2026-12-21T11:57:40.862115Z",
           "decided_at": null
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
-      }
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/library-applications",
-      "operation_id": "listApplications",
-      "request_body": null,
-      "success_status": 200,
-      "response": {
-        "code": "OK",
-        "message": "成功",
-        "data": {
-          "items": [
-            {
-              "application_id": "sample-application-001",
-              "fund_id": "sample-fund-001",
-              "request_type": "entry",
-              "status": "pending",
-              "reason": "示例申请理由",
-              "due_diligence": "示例尽调摘要",
-              "applicant_id": "sample-user-001",
-              "reviewer_id": null,
-              "decision_comment": null,
-              "created_at": "2026-12-18T02:00:00Z",
-              "decided_at": null
-            }
-          ],
-          "page": 1,
-          "page_size": 20,
-          "total": 1
-        },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "bb7b4efc2d984a878b6c90dbeb53caec",
+        "timestamp": "2026-12-21T11:57:40.876978Z"
       }
     },
     {
@@ -706,49 +1508,41 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "application_id": "sample-application-001",
-          "fund_id": "sample-fund-001",
+          "application_id": "92cbb561b23d450aaa771d2e1124f018",
+          "fund_id": "demo-01",
           "request_type": "entry",
           "status": "pending",
-          "reason": "示例申请理由",
-          "due_diligence": "示例尽调摘要",
-          "applicant_id": "sample-user-001",
+          "alert_id": null,
+          "library_entry_id": null,
+          "reason": "测试理由",
+          "due_diligence": "已完成",
+          "applicant_id": "demo-r1",
           "reviewer_id": null,
           "decision_comment": null,
-          "created_at": "2026-12-18T02:00:00Z",
+          "created_at": "2026-12-21T11:57:40.862115Z",
           "decided_at": null
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "662a116e01004c188ad497de16f9c5fc",
+        "timestamp": "2026-12-21T11:57:40.899216Z"
       }
     },
     {
-      "method": "POST",
-      "path": "/api/v1/library-applications/{application_id}/decision",
-      "operation_id": "decideApplication",
-      "request_body": {
-        "decision": "approved",
-        "comment": "示例审核意见，驳回时必填非空"
-      },
+      "method": "GET",
+      "path": "/api/v1/library-applications",
+      "operation_id": "listApplications",
+      "request_body": null,
       "success_status": 200,
       "response": {
         "code": "OK",
         "message": "成功",
         "data": {
-          "application_id": "sample-application-001",
-          "fund_id": "sample-fund-001",
-          "request_type": "entry",
-          "status": "approved",
-          "reason": "示例申请理由",
-          "due_diligence": "示例尽调摘要",
-          "applicant_id": "sample-user-001",
-          "reviewer_id": "sample-admin-001",
-          "decision_comment": "示例审核意见，驳回时必填非空",
-          "created_at": "2026-12-18T02:00:00Z",
-          "decided_at": "2026-12-18T02:00:00Z"
+          "page": 1,
+          "page_size": 20,
+          "total": 0,
+          "items": []
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "67e4ff33f7ec40daa302b82e00c38ec7",
+        "timestamp": "2026-12-21T11:57:40.940803Z"
       }
     },
     {
@@ -762,64 +1556,78 @@
         "message": "成功",
         "data": {
           "meta": {
-            "data_date": null,
-            "data_status": "partial",
-            "missing_fields": [
-              "covered_fund_count",
-              "library_fund_count",
-              "active_alert_count",
-              "asset_distribution[0].weight",
-              "benchmarks[0].close",
-              "benchmarks[0].daily_return"
-            ]
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:38.312590Z",
+            "calculation_version": "t4-local-v1",
+            "data_status": "ready",
+            "missing_fields": []
           },
-          "covered_fund_count": null,
-          "library_fund_count": null,
-          "active_alert_count": null,
-          "pending_application_count": 1,
-          "asset_distribution": [
-            {
-              "asset_type": "equity",
-              "fund_count": 0,
-              "weight": null
-            }
-          ],
+          "covered_fund_count": 6,
+          "library_fund_count": 1,
+          "active_alert_fund_count": 1,
+          "active_alert_count": 1,
+          "pending_application_count": null,
+          "pending_applications": [],
           "latest_alerts": [
             {
-              "alert_id": "sample-alert-001",
-              "fund_id": "sample-fund-001",
-              "fund_name": "示例基金（非真实数据）",
-              "reason": "示例预警原因",
-              "triggered_at": "2026-12-18T02:00:00Z"
+              "alert_id": "a5fe6dab13db4c269b4855ab11faad99",
+              "fund_id": "demo-04",
+              "reason": "基金规模（元） 30000000.00 触发规则 lt 50000000.00",
+              "triggered_at": "2026-12-21T11:57:38.318629Z",
+              "fund_name": "模拟小规模基金"
             }
           ],
-          "pending_applications": [
+          "asset_distribution": [
             {
-              "application_id": "sample-application-001",
-              "fund_id": "sample-fund-001",
-              "request_type": "entry",
-              "status": "pending",
-              "reason": "示例申请理由",
-              "due_diligence": "示例尽调摘要",
-              "applicant_id": "sample-user-001",
-              "reviewer_id": null,
-              "decision_comment": null,
-              "created_at": "2026-12-18T02:00:00Z",
-              "decided_at": null
+              "asset_type": "index_etf",
+              "fund_count": 1,
+              "weight": "1.000000"
             }
           ],
           "benchmarks": [
             {
-              "benchmark_id": "sample-benchmark-001",
-              "name": "示例指数",
+              "benchmark_id": "b1",
+              "name": "模拟市场基准",
               "date": "2026-12-18",
-              "close": null,
-              "daily_return": null
+              "close": "3800.0000",
+              "daily_return": "0.000263"
             }
           ]
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "8495dad791394f419325d5bfcb3efc4c",
+        "timestamp": "2026-12-21T11:57:40.975885Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/library-applications/{application_id}/decision",
+      "operation_id": "decideApplication",
+      "request_body": {
+        "decision": "rejected",
+        "comment": "模拟审批"
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "application_id": "d50058ecdf584775bc8418c0813e67d0",
+          "fund_id": "demo-01",
+          "request_type": "exit",
+          "status": "rejected",
+          "alert_id": null,
+          "library_entry_id": "ae5ce984517b43c9bf920c01b49ca186",
+          "reason": "出库测试",
+          "due_diligence": null,
+          "applicant_id": "demo-r1",
+          "reviewer_id": "demo-admin",
+          "decision_comment": "模拟审批",
+          "created_at": "2026-12-21T11:57:41.126493Z",
+          "decided_at": "2026-12-21T11:57:41.143846Z"
+        },
+        "trace_id": "228517b0192b4a22b91ef9bdff50cf9e",
+        "timestamp": "2026-12-21T11:57:41.155779Z"
       }
     },
     {
@@ -832,42 +1640,36 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "items": [
-            {
-              "log_id": "sample-log-001",
-              "actor_id": null,
-              "actor_name": "示例文本",
-              "action": "application_submitted",
-              "resource_type": "application",
-              "resource_id": "sample-application-001",
-              "summary": "示例文本",
-              "created_at": "2026-12-18T02:00:00Z"
-            }
-          ],
           "page": 1,
           "page_size": 20,
-          "total": 1
+          "total": 2,
+          "items": [
+            {
+              "log_id": "a8dcf795df2a46bf867dbee855e92591",
+              "actor_id": "demo-admin",
+              "actor_name": "演示投委会",
+              "action": "application_approved",
+              "resource_type": "application",
+              "resource_id": "a51430d81eea4d6a970c7d6491eeb0bc",
+              "summary": "通过出库申请",
+              "trace_id": "c090f5a78d5246f1844a4dac83672e1f",
+              "created_at": "2026-12-21T11:57:41.191525Z"
+            },
+            {
+              "log_id": "39356fd35b45446b945b323837fb9017",
+              "actor_id": "demo-admin",
+              "actor_name": "演示投委会",
+              "action": "application_approved",
+              "resource_type": "application",
+              "resource_id": "92cbb561b23d450aaa771d2e1124f018",
+              "summary": "通过入库申请",
+              "trace_id": "ce865b367d3845f39b90e2811a483fb6",
+              "created_at": "2026-12-21T11:57:41.074339Z"
+            }
+          ]
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
-      }
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/sync-status",
-      "operation_id": "getSyncStatus",
-      "request_body": null,
-      "success_status": 200,
-      "response": {
-        "code": "OK",
-        "message": "成功",
-        "data": {
-          "data_date": null,
-          "last_success_at": null,
-          "active_job_id": null
-        },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "154d07c57acd42b4a243a22001969e3c",
+        "timestamp": "2026-12-21T11:57:41.216441Z"
       }
     },
     {
@@ -882,19 +1684,19 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "job_id": "sample-job-001",
+          "job_id": "5874b912734d4fa4b0a00447aaac1ec2",
           "job_type": "sync",
           "status": "queued",
           "progress_percent": 0,
           "data_date": null,
-          "requested_by": "sample-admin-001",
-          "created_at": "2026-12-18T02:00:00Z",
+          "requested_by": "demo-admin",
+          "created_at": "2026-12-21T11:57:41.229575Z",
           "started_at": null,
           "finished_at": null,
           "error_message": null
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "b3287ef02a1d49028d2122cdec17a2d6",
+        "timestamp": "2026-12-21T11:57:41.240551Z"
       }
     },
     {
@@ -907,19 +1709,19 @@
         "code": "OK",
         "message": "成功",
         "data": {
-          "job_id": "sample-job-001",
+          "job_id": "5874b912734d4fa4b0a00447aaac1ec2",
           "job_type": "sync",
-          "status": "queued",
-          "progress_percent": 0,
-          "data_date": null,
-          "requested_by": "sample-admin-001",
-          "created_at": "2026-12-18T02:00:00Z",
-          "started_at": null,
-          "finished_at": null,
+          "status": "succeeded",
+          "progress_percent": 100,
+          "data_date": "2026-12-18",
+          "requested_by": "demo-admin",
+          "created_at": "2026-12-21T11:57:41.229575Z",
+          "started_at": "2026-12-21T11:57:41.242993Z",
+          "finished_at": "2026-12-21T11:57:41.324961Z",
           "error_message": null
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "6bac46c36b4546e7af1ac99ed56245dd",
+        "timestamp": "2026-12-21T11:57:41.350134Z"
       }
     },
     {
@@ -932,20 +1734,3044 @@
         "code": "OK",
         "message": "成功",
         "data": {
+          "page": 1,
+          "page_size": 20,
+          "total": 3,
           "items": [
             {
-              "log_id": "sample-sync-log-001",
+              "log_id": "c17ac53ec949439db70644debee89b38",
               "level": "info",
-              "message": "示例文本",
-              "created_at": "2026-12-18T02:00:00Z"
+              "message": "快照更新和在库基金预警扫描完成",
+              "created_at": "2026-12-21T11:57:41.326043Z"
+            },
+            {
+              "log_id": "6318b122a87f45faac8211b784e91b90",
+              "level": "info",
+              "message": "开始读取本地行情与已披露规模",
+              "created_at": "2026-12-21T11:57:41.245133Z"
+            },
+            {
+              "log_id": "2391da48ab4c45aa9c22f31e98c69c12",
+              "level": "info",
+              "message": "任务入队",
+              "created_at": "2026-12-21T11:57:41.232303Z"
+            }
+          ]
+        },
+        "trace_id": "ff083a5871c84120842106d65d78709a",
+        "timestamp": "2026-12-21T11:57:41.365662Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sync-status",
+      "operation_id": "getSyncStatus",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "data_date": "2026-12-18",
+          "last_success_at": "2026-12-21T11:57:41.324961Z",
+          "active_job_id": null
+        },
+        "trace_id": "6218e84b21f3436ab490fd22ee49cadf",
+        "timestamp": "2026-12-21T11:57:41.376547Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/portrait",
+      "operation_id": "aggregatePortrait",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "profile": {
+            "fund": {
+              "fund_id": "demo-05",
+              "fund_code": "000005",
+              "fund_name": "模拟新成立基金",
+              "fund_type": "money_market",
+              "risk_level": "R5",
+              "rating": "A",
+              "is_complex": false,
+              "complexity_reason": null,
+              "established_date": "2026-11-09",
+              "in_library": false,
+              "is_watched": false,
+              "has_alert": false,
+              "nav_date": "2026-12-18",
+              "unit_nav": "1.4268",
+              "daily_return": "0.002475",
+              "latest_size_cny": null,
+              "latest_size_date": null,
+              "is_mini": null,
+              "company": {
+                "company_id": "c1",
+                "name": "示例基金管理公司"
+              },
+              "managers": [
+                {
+                  "manager_id": "m1",
+                  "name": "示例经理甲",
+                  "start_date": "2026-11-09"
+                }
+              ],
+              "management_fee_rate": "0.012000",
+              "custody_fee_rate": "0.001500",
+              "metrics": {
+                "return_1m": "0.058688",
+                "return_3m": null,
+                "return_6m": null,
+                "return_1y": null,
+                "return_3y": null,
+                "annualized_return": null,
+                "excess_return": null,
+                "peer_percentile": null,
+                "annualized_volatility": null,
+                "max_drawdown": null,
+                "downside_risk": null,
+                "top10_concentration": null,
+                "sharpe": null,
+                "sortino": null,
+                "calmar": null,
+                "information_ratio": null,
+                "manager_tenure_years": null,
+                "selection_score": null,
+                "timing_score": null,
+                "max_drawdown_date": null,
+                "recovery_date": null,
+                "recovery_status": "unknown",
+                "manager_total_size_cny": null,
+                "largest_industry": null
+              },
+              "metric_windows": [
+                {
+                  "metric_keys": [
+                    "metrics.return_1m"
+                  ],
+                  "period_key": "1m",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2026-11-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-18",
+                  "period_end": "2026-12-18",
+                  "observation_count": 23,
+                  "min_observation_count": 2,
+                  "coverage_status": "full",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_3m"
+                  ],
+                  "period_key": "3m",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2026-09-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-09",
+                  "period_end": "2026-12-18",
+                  "observation_count": 30,
+                  "min_observation_count": 2,
+                  "coverage_status": "insufficient",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_6m"
+                  ],
+                  "period_key": "6m",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2026-06-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-09",
+                  "period_end": "2026-12-18",
+                  "observation_count": 30,
+                  "min_observation_count": 2,
+                  "coverage_status": "insufficient",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_1y"
+                  ],
+                  "period_key": "1y",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2025-12-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-09",
+                  "period_end": "2026-12-18",
+                  "observation_count": 30,
+                  "min_observation_count": 2,
+                  "coverage_status": "insufficient",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.return_3y"
+                  ],
+                  "period_key": "3y",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2023-12-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-09",
+                  "period_end": "2026-12-18",
+                  "observation_count": 30,
+                  "min_observation_count": 2,
+                  "coverage_status": "insufficient",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": null
+                },
+                {
+                  "metric_keys": [
+                    "metrics.annualized_return",
+                    "metrics.annualized_volatility",
+                    "metrics.max_drawdown",
+                    "metrics.downside_risk",
+                    "metrics.excess_return",
+                    "metrics.calmar"
+                  ],
+                  "period_key": "1y",
+                  "as_of_date": "2026-12-18",
+                  "requested_start_date": "2025-12-18",
+                  "requested_end_date": "2026-12-18",
+                  "period_start": "2026-11-09",
+                  "period_end": "2026-12-18",
+                  "observation_count": 30,
+                  "min_observation_count": 2,
+                  "coverage_status": "insufficient",
+                  "calculation_version": "t4-local-v1",
+                  "benchmark_id": "b1"
+                }
+              ],
+              "metric_period": "1y",
+              "period_start": "2026-11-09",
+              "period_end": "2026-12-18",
+              "max_drawdown": null,
+              "sharpe": null,
+              "annualized_return": null,
+              "annualized_volatility": null,
+              "return_1m": "0.058688",
+              "return_3m": null,
+              "return_6m": null,
+              "return_1y": null,
+              "return_3y": null
+            },
+            "subscription_status": "open",
+            "redemption_status": "open",
+            "tags": [
+              "演示",
+              "money_market"
+            ],
+            "established_date": "2026-11-09",
+            "company": {
+              "company_id": "c1",
+              "name": "示例基金管理公司"
+            },
+            "managers": [
+              {
+                "manager_id": "m1",
+                "name": "示例经理甲",
+                "start_date": "2026-11-09"
+              }
+            ],
+            "management_fee_rate": "0.012000",
+            "custody_fee_rate": "0.001500",
+            "latest_size_date": null,
+            "is_mini": null,
+            "complexity_reason": null,
+            "period_start": "2026-11-09",
+            "period_end": "2026-12-18",
+            "metrics": {
+              "return_1m": "0.058688",
+              "return_3m": null,
+              "return_6m": null,
+              "return_1y": null,
+              "return_3y": null,
+              "annualized_return": null,
+              "excess_return": null,
+              "peer_percentile": null,
+              "annualized_volatility": null,
+              "max_drawdown": null,
+              "downside_risk": null,
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": null,
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": null,
+              "recovery_date": null,
+              "recovery_status": "unknown",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_period": "1y",
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "metrics.return_1m"
+                ],
+                "period_key": "1m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-18",
+                "period_end": "2026-12-18",
+                "observation_count": 23,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3m"
+                ],
+                "period_key": "3m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-09-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_6m"
+                ],
+                "period_key": "6m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-06-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_1y"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3y"
+                ],
+                "period_key": "3y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2023-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.annualized_return",
+                  "metrics.annualized_volatility",
+                  "metrics.max_drawdown",
+                  "metrics.downside_risk",
+                  "metrics.excess_return",
+                  "metrics.calmar"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": "b1"
+              }
+            ],
+            "average_size_4q_cny": null,
+            "as_of_date": "2026-12-18",
+            "meta": {
+              "data_date": "2026-12-18",
+              "as_of_date": "2026-12-18",
+              "snapshot_id": "2026-12-21T11:57:41.324961Z",
+              "calculation_version": "t4-local-v1",
+              "data_status": "partial",
+              "missing_fields": [
+                "latest_size_date",
+                "is_mini",
+                "average_size_4q_cny",
+                "fund.latest_size_cny",
+                "fund.latest_size_date",
+                "fund.is_mini",
+                "fund.max_drawdown",
+                "fund.sharpe",
+                "fund.annualized_return",
+                "fund.annualized_volatility",
+                "fund.return_3m",
+                "fund.return_6m",
+                "fund.return_1y",
+                "fund.return_3y",
+                "metrics.return_3m",
+                "metrics.return_6m",
+                "metrics.return_1y",
+                "metrics.return_3y",
+                "metrics.annualized_return",
+                "metrics.excess_return",
+                "metrics.peer_percentile",
+                "metrics.annualized_volatility",
+                "metrics.max_drawdown",
+                "metrics.downside_risk",
+                "metrics.top10_concentration",
+                "metrics.sharpe",
+                "metrics.sortino",
+                "metrics.calmar",
+                "metrics.information_ratio",
+                "metrics.manager_tenure_years",
+                "metrics.selection_score",
+                "metrics.timing_score",
+                "metrics.max_drawdown_date",
+                "metrics.recovery_date",
+                "metrics.manager_total_size_cny",
+                "metrics.largest_industry"
+              ]
+            }
+          },
+          "overview": {
+            "period_start": "2026-11-09",
+            "period_end": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "metrics.return_1m"
+                ],
+                "period_key": "1m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-18",
+                "period_end": "2026-12-18",
+                "observation_count": 23,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3m"
+                ],
+                "period_key": "3m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-09-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_6m"
+                ],
+                "period_key": "6m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-06-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_1y"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3y"
+                ],
+                "period_key": "3y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2023-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.annualized_return",
+                  "metrics.annualized_volatility",
+                  "metrics.max_drawdown",
+                  "metrics.downside_risk",
+                  "metrics.excess_return",
+                  "metrics.calmar"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": "b1"
+              }
+            ],
+            "scoring_version": null,
+            "benchmark_id": "b1",
+            "benchmark_name": "模拟市场基准",
+            "series": [
+              {
+                "date": "2026-11-09",
+                "fund_total_return": "0.000000",
+                "benchmark_total_return": "0.000000",
+                "excess_return": "0.000000"
+              },
+              {
+                "date": "2026-11-10",
+                "fund_total_return": "0.001464",
+                "benchmark_total_return": "0.000265",
+                "excess_return": "0.001199"
+              },
+              {
+                "date": "2026-11-11",
+                "fund_total_return": "0.003052",
+                "benchmark_total_return": "0.000530",
+                "excess_return": "0.002521"
+              },
+              {
+                "date": "2026-11-12",
+                "fund_total_return": "0.004760",
+                "benchmark_total_return": "0.000796",
+                "excess_return": "0.003964"
+              },
+              {
+                "date": "2026-11-13",
+                "fund_total_return": "0.006583",
+                "benchmark_total_return": "0.001061",
+                "excess_return": "0.005522"
+              },
+              {
+                "date": "2026-11-16",
+                "fund_total_return": "0.008517",
+                "benchmark_total_return": "0.001326",
+                "excess_return": "0.007191"
+              },
+              {
+                "date": "2026-11-17",
+                "fund_total_return": "0.010559",
+                "benchmark_total_return": "0.001591",
+                "excess_return": "0.008968"
+              },
+              {
+                "date": "2026-11-18",
+                "fund_total_return": "0.012700",
+                "benchmark_total_return": "0.001856",
+                "excess_return": "0.010844"
+              },
+              {
+                "date": "2026-11-19",
+                "fund_total_return": "0.014939",
+                "benchmark_total_return": "0.002121",
+                "excess_return": "0.012817"
+              },
+              {
+                "date": "2026-11-20",
+                "fund_total_return": "0.017267",
+                "benchmark_total_return": "0.002387",
+                "excess_return": "0.014880"
+              },
+              {
+                "date": "2026-11-23",
+                "fund_total_return": "0.019680",
+                "benchmark_total_return": "0.002652",
+                "excess_return": "0.017028"
+              },
+              {
+                "date": "2026-11-24",
+                "fund_total_return": "0.022169",
+                "benchmark_total_return": "0.002917",
+                "excess_return": "0.019252"
+              },
+              {
+                "date": "2026-11-25",
+                "fund_total_return": "0.024731",
+                "benchmark_total_return": "0.003182",
+                "excess_return": "0.021549"
+              },
+              {
+                "date": "2026-11-26",
+                "fund_total_return": "0.027357",
+                "benchmark_total_return": "0.003447",
+                "excess_return": "0.023910"
+              },
+              {
+                "date": "2026-11-27",
+                "fund_total_return": "0.030041",
+                "benchmark_total_return": "0.003713",
+                "excess_return": "0.026328"
+              },
+              {
+                "date": "2026-11-30",
+                "fund_total_return": "0.032775",
+                "benchmark_total_return": "0.003978",
+                "excess_return": "0.028797"
+              },
+              {
+                "date": "2026-12-01",
+                "fund_total_return": "0.035552",
+                "benchmark_total_return": "0.004243",
+                "excess_return": "0.031309"
+              },
+              {
+                "date": "2026-12-02",
+                "fund_total_return": "0.038365",
+                "benchmark_total_return": "0.004508",
+                "excess_return": "0.033856"
+              },
+              {
+                "date": "2026-12-03",
+                "fund_total_return": "0.041206",
+                "benchmark_total_return": "0.004773",
+                "excess_return": "0.036433"
+              },
+              {
+                "date": "2026-12-04",
+                "fund_total_return": "0.044068",
+                "benchmark_total_return": "0.005038",
+                "excess_return": "0.039030"
+              },
+              {
+                "date": "2026-12-07",
+                "fund_total_return": "0.046942",
+                "benchmark_total_return": "0.005304",
+                "excess_return": "0.041639"
+              },
+              {
+                "date": "2026-12-08",
+                "fund_total_return": "0.049823",
+                "benchmark_total_return": "0.005569",
+                "excess_return": "0.044254"
+              },
+              {
+                "date": "2026-12-09",
+                "fund_total_return": "0.052701",
+                "benchmark_total_return": "0.005834",
+                "excess_return": "0.046867"
+              },
+              {
+                "date": "2026-12-10",
+                "fund_total_return": "0.055567",
+                "benchmark_total_return": "0.006099",
+                "excess_return": "0.049468"
+              },
+              {
+                "date": "2026-12-11",
+                "fund_total_return": "0.058418",
+                "benchmark_total_return": "0.006364",
+                "excess_return": "0.052053"
+              },
+              {
+                "date": "2026-12-14",
+                "fund_total_return": "0.061242",
+                "benchmark_total_return": "0.006630",
+                "excess_return": "0.054612"
+              },
+              {
+                "date": "2026-12-15",
+                "fund_total_return": "0.064033",
+                "benchmark_total_return": "0.006895",
+                "excess_return": "0.057138"
+              },
+              {
+                "date": "2026-12-16",
+                "fund_total_return": "0.066783",
+                "benchmark_total_return": "0.007160",
+                "excess_return": "0.059623"
+              },
+              {
+                "date": "2026-12-17",
+                "fund_total_return": "0.069486",
+                "benchmark_total_return": "0.007425",
+                "excess_return": "0.062061"
+              },
+              {
+                "date": "2026-12-18",
+                "fund_total_return": "0.072133",
+                "benchmark_total_return": "0.007690",
+                "excess_return": "0.064443"
+              }
+            ],
+            "radar": [
+              {
+                "dimension": "return",
+                "score": null
+              },
+              {
+                "dimension": "defense",
+                "score": null
+              },
+              {
+                "dimension": "stability",
+                "score": null
+              },
+              {
+                "dimension": "size",
+                "score": null
+              },
+              {
+                "dimension": "experience",
+                "score": null
+              }
+            ],
+            "peer_category": null,
+            "peer_count": null,
+            "peer_percentile": null,
+            "meta": {
+              "data_date": "2026-12-18",
+              "as_of_date": "2026-12-18",
+              "snapshot_id": "2026-12-21T11:57:41.324961Z",
+              "calculation_version": "t4-local-v1",
+              "data_status": "partial",
+              "missing_fields": [
+                "scoring_version",
+                "peer_category",
+                "peer_count",
+                "peer_percentile",
+                "radar[0].score",
+                "radar[1].score",
+                "radar[2].score",
+                "radar[3].score",
+                "radar[4].score"
+              ]
+            }
+          },
+          "performance": {
+            "period_start": "2026-11-09",
+            "period_end": "2026-12-18",
+            "meta": {
+              "data_date": "2026-12-18",
+              "as_of_date": "2026-12-18",
+              "snapshot_id": "2026-12-21T11:57:41.324961Z",
+              "calculation_version": "t4-local-v1",
+              "data_status": "partial",
+              "missing_fields": [
+                "metrics.return_3m",
+                "metrics.return_6m",
+                "metrics.return_1y",
+                "metrics.return_3y",
+                "metrics.annualized_return",
+                "metrics.excess_return",
+                "metrics.peer_percentile",
+                "metrics.annualized_volatility",
+                "metrics.max_drawdown",
+                "metrics.downside_risk",
+                "metrics.top10_concentration",
+                "metrics.sharpe",
+                "metrics.sortino",
+                "metrics.calmar",
+                "metrics.information_ratio",
+                "metrics.manager_tenure_years",
+                "metrics.selection_score",
+                "metrics.timing_score",
+                "metrics.max_drawdown_date",
+                "metrics.recovery_date",
+                "metrics.manager_total_size_cny",
+                "metrics.largest_industry"
+              ]
+            },
+            "metrics": {
+              "return_1m": "0.058688",
+              "return_3m": null,
+              "return_6m": null,
+              "return_1y": null,
+              "return_3y": null,
+              "annualized_return": null,
+              "excess_return": null,
+              "peer_percentile": null,
+              "annualized_volatility": null,
+              "max_drawdown": null,
+              "downside_risk": null,
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": null,
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": null,
+              "recovery_date": null,
+              "recovery_status": "unknown",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_period": "1y",
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "metrics.return_1m"
+                ],
+                "period_key": "1m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-18",
+                "period_end": "2026-12-18",
+                "observation_count": 23,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3m"
+                ],
+                "period_key": "3m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-09-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_6m"
+                ],
+                "period_key": "6m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-06-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_1y"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3y"
+                ],
+                "period_key": "3y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2023-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.annualized_return",
+                  "metrics.annualized_volatility",
+                  "metrics.max_drawdown",
+                  "metrics.downside_risk",
+                  "metrics.excess_return",
+                  "metrics.calmar"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "insufficient",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": "b1"
+              }
+            ],
+            "as_of_date": "2026-12-18",
+            "returns": [
+              {
+                "year": 2026,
+                "month": null,
+                "return": "0.072133",
+                "is_complete_period": false
+              },
+              {
+                "year": 2026,
+                "month": 11,
+                "return": "0.032775",
+                "is_complete_period": false
+              },
+              {
+                "year": 2026,
+                "month": 12,
+                "return": "0.038110",
+                "is_complete_period": false
+              }
+            ],
+            "drawdowns": [
+              {
+                "date": "2026-11-09",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-10",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-11",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-12",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-13",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-16",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-17",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-18",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-19",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-20",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-23",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-24",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-25",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-26",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-27",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-11-30",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-01",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-02",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-03",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-04",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-07",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-08",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-09",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-10",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-11",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-14",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-15",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-16",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-17",
+                "drawdown": "0.000000"
+              },
+              {
+                "date": "2026-12-18",
+                "drawdown": "0.000000"
+              }
+            ]
+          },
+          "holdings": {
+            "report_date": null,
+            "top10_concentration": null,
+            "metric_windows": [],
+            "disclosed_at": null,
+            "asset_allocation": [],
+            "industries": [],
+            "top_holdings": [],
+            "meta": {
+              "data_date": "2026-12-18",
+              "as_of_date": "2026-12-18",
+              "snapshot_id": "2026-12-21T11:57:41.324961Z",
+              "calculation_version": "t4-local-v1",
+              "data_status": "unavailable",
+              "missing_fields": [
+                "report_date",
+                "top10_concentration",
+                "metric_windows",
+                "disclosed_at",
+                "asset_allocation",
+                "industries",
+                "top_holdings"
+              ]
+            }
+          },
+          "attribution": {
+            "model_name": null,
+            "model_version": null,
+            "as_of_date": "2026-12-18",
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "selection_score",
+                  "timing_score"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-09",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "observation_count": 30,
+                "min_observation_count": 2,
+                "coverage_status": "unsupported",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              }
+            ],
+            "period_start": "2026-11-09",
+            "period_end": "2026-12-18",
+            "selection_score": null,
+            "timing_score": null,
+            "style_exposures": [],
+            "meta": {
+              "data_date": "2026-12-18",
+              "as_of_date": "2026-12-18",
+              "snapshot_id": "2026-12-21T11:57:41.324961Z",
+              "calculation_version": "t4-local-v1",
+              "data_status": "unavailable",
+              "missing_fields": [
+                "model_name",
+                "model_version",
+                "selection_score",
+                "timing_score",
+                "style_exposures"
+              ]
+            }
+          },
+          "announcements": {
+            "page": 1,
+            "page_size": 20,
+            "total": 0,
+            "items": [],
+            "meta": {
+              "data_date": "2026-12-18",
+              "as_of_date": "2026-12-18",
+              "snapshot_id": "2026-12-21T11:57:41.324961Z",
+              "calculation_version": "t4-local-v1",
+              "data_status": "partial",
+              "missing_fields": [
+                "items"
+              ]
+            }
+          }
+        },
+        "trace_id": "23705f5ef61f4d7194c9fb8b1097360d",
+        "timestamp": "2026-12-21T11:57:41.560933Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/diagnosis",
+      "operation_id": "readDiagnosis",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "fund_id": "demo-01",
+          "status": "unavailable",
+          "cached": false,
+          "data_date": "2026-12-18",
+          "generated_at": null,
+          "model_version": null,
+          "report": null,
+          "report_id": null,
+          "due_diligence_summary": null
+        },
+        "trace_id": "1ce9547d9fd14a4a8d13e08c2e4ec74d",
+        "timestamp": "2026-12-21T11:57:41.716992Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/companies",
+      "operation_id": "listCompanies",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "items": [
+            {
+              "company_id": "c1",
+              "name": "示例基金管理公司",
+              "full_name": "示例基金管理有限公司",
+              "established_date": "2010-01-01",
+              "size_date": "2026-09-30",
+              "total_size_cny": "1230000000.00",
+              "fund_count": 6,
+              "manager_count": 2,
+              "performance_period": "1y",
+              "metric_windows": [],
+              "equity_average_return": null,
+              "fixed_income_average_return": null,
+              "equity_fund_count": null,
+              "fixed_income_fund_count": null,
+              "period_start": null,
+              "period_end": null,
+              "aggregation_method": null,
+              "share_class_policy": null,
+              "weight_date": null,
+              "classification_policy": null,
+              "meta": {
+                "data_date": "2026-12-18",
+                "as_of_date": "2026-12-18",
+                "snapshot_id": "2026-12-21T11:57:41.324961Z",
+                "calculation_version": "t4-local-v1",
+                "data_status": "partial",
+                "missing_fields": [
+                  "equity_average_return",
+                  "fixed_income_average_return",
+                  "equity_fund_count",
+                  "fixed_income_fund_count",
+                  "period_start",
+                  "period_end",
+                  "aggregation_method",
+                  "share_class_policy",
+                  "weight_date",
+                  "classification_policy"
+                ]
+              }
+            }
+          ]
+        },
+        "trace_id": "d39de378c87e4c64a79f5be0563b7955",
+        "timestamp": "2026-12-21T11:57:41.726823Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/managers",
+      "operation_id": "listManagers",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "items": [
+            {
+              "manager_id": "m2",
+              "name": "示例经理乙",
+              "education": "博士",
+              "career_start_date": "2024-01-01",
+              "career_years": "2.962355",
+              "managed_fund_count": 1,
+              "managed_size_cny": "200000000.00",
+              "size_date": "2026-09-30",
+              "representative_funds": [
+                {
+                  "fund_id": "demo-01",
+                  "fund_name": "模拟成长基金",
+                  "fund_code": "000001"
+                }
+              ],
+              "tenure_start_date": "2024-01-01",
+              "tenure_end_date": null,
+              "tenures": [
+                {
+                  "fund_id": "demo-01",
+                  "start_date": "2024-01-01",
+                  "end_date": null
+                }
+              ],
+              "tenure_annualized_return": null,
+              "meta": {
+                "data_date": "2026-12-18",
+                "as_of_date": "2026-12-18",
+                "snapshot_id": "2026-12-21T11:57:41.324961Z",
+                "calculation_version": "t4-local-v1",
+                "data_status": "partial",
+                "missing_fields": [
+                  "tenure_annualized_return"
+                ]
+              }
+            }
+          ]
+        },
+        "trace_id": "f904e54c38ac46f593ae1bbcbe2899f9",
+        "timestamp": "2026-12-21T11:57:41.739386Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/comparison",
+      "operation_id": "compareFunds",
+      "request_body": {
+        "fund_ids": [
+          "demo-01",
+          "demo-05"
+        ]
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "fund_ids": [
+            "demo-01",
+            "demo-05"
+          ],
+          "funds": [
+            {
+              "fund": {
+                "fund_id": "demo-01",
+                "fund_code": "000001",
+                "fund_name": "模拟成长基金",
+                "fund_type": "equity",
+                "risk_level": "R1",
+                "rating": "A",
+                "is_complex": false,
+                "complexity_reason": null,
+                "established_date": "2020-01-01",
+                "in_library": false,
+                "is_watched": false,
+                "has_alert": false,
+                "nav_date": "2026-12-18",
+                "unit_nav": "1.4054",
+                "daily_return": "0.000786",
+                "latest_size_cny": "200000000.00",
+                "latest_size_date": "2026-09-30",
+                "is_mini": false,
+                "company": {
+                  "company_id": "c1",
+                  "name": "示例基金管理公司"
+                },
+                "managers": [
+                  {
+                    "manager_id": "m1",
+                    "name": "示例经理甲",
+                    "start_date": "2020-01-01"
+                  },
+                  {
+                    "manager_id": "m2",
+                    "name": "示例经理乙",
+                    "start_date": "2024-01-01"
+                  }
+                ],
+                "management_fee_rate": "0.012000",
+                "custody_fee_rate": "0.001500",
+                "metrics": {
+                  "return_1m": "0.017830",
+                  "return_3m": "0.027612",
+                  "return_6m": "0.057920",
+                  "return_1y": "0.117522",
+                  "return_3y": "0.381429",
+                  "annualized_return": "0.117522",
+                  "excess_return": "0.043772",
+                  "peer_percentile": null,
+                  "annualized_volatility": "0.005680",
+                  "max_drawdown": "0.002183",
+                  "downside_risk": "0.000640",
+                  "top10_concentration": null,
+                  "sharpe": null,
+                  "sortino": null,
+                  "calmar": "53.836617",
+                  "information_ratio": null,
+                  "manager_tenure_years": null,
+                  "selection_score": null,
+                  "timing_score": null,
+                  "max_drawdown_date": "2026-05-01",
+                  "recovery_date": "2026-05-21",
+                  "recovery_status": "recovered",
+                  "manager_total_size_cny": null,
+                  "largest_industry": null
+                },
+                "metric_windows": [
+                  {
+                    "metric_keys": [
+                      "metrics.return_1m"
+                    ],
+                    "period_key": "1m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-11-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 23,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3m"
+                    ],
+                    "period_key": "3m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-09-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-09-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 66,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_6m"
+                    ],
+                    "period_key": "6m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-06-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-06-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 132,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_1y"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3y"
+                    ],
+                    "period_key": "3y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2023-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2023-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 785,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.annualized_return",
+                      "metrics.annualized_volatility",
+                      "metrics.max_drawdown",
+                      "metrics.downside_risk",
+                      "metrics.excess_return",
+                      "metrics.calmar"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": "b1"
+                  }
+                ],
+                "metric_period": "1y",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "max_drawdown": "0.002183",
+                "sharpe": null,
+                "annualized_return": "0.117522",
+                "annualized_volatility": "0.005680",
+                "return_1m": "0.017830",
+                "return_3m": "0.027612",
+                "return_6m": "0.057920",
+                "return_1y": "0.117522",
+                "return_3y": "0.381429"
+              },
+              "metrics": {
+                "return_1m": "0.017830",
+                "return_3m": "0.027612",
+                "return_6m": "0.057920",
+                "return_1y": "0.117522",
+                "return_3y": "0.381429",
+                "annualized_return": "0.117522",
+                "excess_return": "0.043772",
+                "peer_percentile": null,
+                "annualized_volatility": "0.005680",
+                "max_drawdown": "0.002183",
+                "downside_risk": "0.000640",
+                "top10_concentration": null,
+                "sharpe": null,
+                "sortino": null,
+                "calmar": "53.836617",
+                "information_ratio": null,
+                "manager_tenure_years": null,
+                "selection_score": null,
+                "timing_score": null,
+                "max_drawdown_date": "2026-05-01",
+                "recovery_date": "2026-05-21",
+                "recovery_status": "recovered",
+                "manager_total_size_cny": null,
+                "largest_industry": null
+              },
+              "radar": []
+            },
+            {
+              "fund": {
+                "fund_id": "demo-05",
+                "fund_code": "000005",
+                "fund_name": "模拟新成立基金",
+                "fund_type": "money_market",
+                "risk_level": "R5",
+                "rating": "A",
+                "is_complex": false,
+                "complexity_reason": null,
+                "established_date": "2026-11-09",
+                "in_library": false,
+                "is_watched": false,
+                "has_alert": false,
+                "nav_date": "2026-12-18",
+                "unit_nav": "1.4268",
+                "daily_return": "0.002475",
+                "latest_size_cny": null,
+                "latest_size_date": null,
+                "is_mini": null,
+                "company": {
+                  "company_id": "c1",
+                  "name": "示例基金管理公司"
+                },
+                "managers": [
+                  {
+                    "manager_id": "m1",
+                    "name": "示例经理甲",
+                    "start_date": "2026-11-09"
+                  }
+                ],
+                "management_fee_rate": "0.012000",
+                "custody_fee_rate": "0.001500",
+                "metrics": {
+                  "return_1m": "0.058688",
+                  "return_3m": null,
+                  "return_6m": null,
+                  "return_1y": null,
+                  "return_3y": null,
+                  "annualized_return": null,
+                  "excess_return": null,
+                  "peer_percentile": null,
+                  "annualized_volatility": null,
+                  "max_drawdown": null,
+                  "downside_risk": null,
+                  "top10_concentration": null,
+                  "sharpe": null,
+                  "sortino": null,
+                  "calmar": null,
+                  "information_ratio": null,
+                  "manager_tenure_years": null,
+                  "selection_score": null,
+                  "timing_score": null,
+                  "max_drawdown_date": null,
+                  "recovery_date": null,
+                  "recovery_status": "unknown",
+                  "manager_total_size_cny": null,
+                  "largest_industry": null
+                },
+                "metric_windows": [
+                  {
+                    "metric_keys": [
+                      "metrics.return_1m"
+                    ],
+                    "period_key": "1m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-11-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 23,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3m"
+                    ],
+                    "period_key": "3m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-09-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-09",
+                    "period_end": "2026-12-18",
+                    "observation_count": 30,
+                    "min_observation_count": 2,
+                    "coverage_status": "insufficient",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_6m"
+                    ],
+                    "period_key": "6m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-06-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-09",
+                    "period_end": "2026-12-18",
+                    "observation_count": 30,
+                    "min_observation_count": 2,
+                    "coverage_status": "insufficient",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_1y"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-09",
+                    "period_end": "2026-12-18",
+                    "observation_count": 30,
+                    "min_observation_count": 2,
+                    "coverage_status": "insufficient",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3y"
+                    ],
+                    "period_key": "3y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2023-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-09",
+                    "period_end": "2026-12-18",
+                    "observation_count": 30,
+                    "min_observation_count": 2,
+                    "coverage_status": "insufficient",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.annualized_return",
+                      "metrics.annualized_volatility",
+                      "metrics.max_drawdown",
+                      "metrics.downside_risk",
+                      "metrics.excess_return",
+                      "metrics.calmar"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-09",
+                    "period_end": "2026-12-18",
+                    "observation_count": 30,
+                    "min_observation_count": 2,
+                    "coverage_status": "insufficient",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": "b1"
+                  }
+                ],
+                "metric_period": "1y",
+                "period_start": "2026-11-09",
+                "period_end": "2026-12-18",
+                "max_drawdown": null,
+                "sharpe": null,
+                "annualized_return": null,
+                "annualized_volatility": null,
+                "return_1m": "0.058688",
+                "return_3m": null,
+                "return_6m": null,
+                "return_1y": null,
+                "return_3y": null
+              },
+              "metrics": {
+                "return_1m": "0.058688",
+                "return_3m": null,
+                "return_6m": null,
+                "return_1y": null,
+                "return_3y": null,
+                "annualized_return": null,
+                "excess_return": null,
+                "peer_percentile": null,
+                "annualized_volatility": null,
+                "max_drawdown": null,
+                "downside_risk": null,
+                "top10_concentration": null,
+                "sharpe": null,
+                "sortino": null,
+                "calmar": null,
+                "information_ratio": null,
+                "manager_tenure_years": null,
+                "selection_score": null,
+                "timing_score": null,
+                "max_drawdown_date": null,
+                "recovery_date": null,
+                "recovery_status": "unknown",
+                "manager_total_size_cny": null,
+                "largest_industry": null
+              },
+              "radar": []
+            }
+          ],
+          "pairs": [
+            {
+              "left": "demo-01",
+              "right": "demo-05",
+              "correlation": "0.998962",
+              "report_date": null,
+              "overlap": null,
+              "securities": []
+            }
+          ],
+          "series": [
+            {
+              "date": "2026-11-09",
+              "normalized_nav": {
+                "demo-01": "1.000000",
+                "demo-05": "1.000000"
+              }
+            },
+            {
+              "date": "2026-11-10",
+              "normalized_nav": {
+                "demo-01": "1.000575",
+                "demo-05": "1.001464"
+              }
+            },
+            {
+              "date": "2026-11-11",
+              "normalized_nav": {
+                "demo-01": "1.001173",
+                "demo-05": "1.003052"
+              }
+            },
+            {
+              "date": "2026-11-12",
+              "normalized_nav": {
+                "demo-01": "1.001795",
+                "demo-05": "1.004760"
+              }
+            },
+            {
+              "date": "2026-11-13",
+              "normalized_nav": {
+                "demo-01": "1.002439",
+                "demo-05": "1.006583"
+              }
+            },
+            {
+              "date": "2026-11-16",
+              "normalized_nav": {
+                "demo-01": "1.003104",
+                "demo-05": "1.008517"
+              }
+            },
+            {
+              "date": "2026-11-17",
+              "normalized_nav": {
+                "demo-01": "1.003790",
+                "demo-05": "1.010559"
+              }
+            },
+            {
+              "date": "2026-11-18",
+              "normalized_nav": {
+                "demo-01": "1.004496",
+                "demo-05": "1.012700"
+              }
+            },
+            {
+              "date": "2026-11-19",
+              "normalized_nav": {
+                "demo-01": "1.005221",
+                "demo-05": "1.014939"
+              }
+            },
+            {
+              "date": "2026-11-20",
+              "normalized_nav": {
+                "demo-01": "1.005963",
+                "demo-05": "1.017267"
+              }
+            },
+            {
+              "date": "2026-11-23",
+              "normalized_nav": {
+                "demo-01": "1.006721",
+                "demo-05": "1.019680"
+              }
+            },
+            {
+              "date": "2026-11-24",
+              "normalized_nav": {
+                "demo-01": "1.007493",
+                "demo-05": "1.022169"
+              }
+            },
+            {
+              "date": "2026-11-25",
+              "normalized_nav": {
+                "demo-01": "1.008281",
+                "demo-05": "1.024731"
+              }
+            },
+            {
+              "date": "2026-11-26",
+              "normalized_nav": {
+                "demo-01": "1.009080",
+                "demo-05": "1.027357"
+              }
+            },
+            {
+              "date": "2026-11-27",
+              "normalized_nav": {
+                "demo-01": "1.009890",
+                "demo-05": "1.030041"
+              }
+            },
+            {
+              "date": "2026-11-30",
+              "normalized_nav": {
+                "demo-01": "1.010711",
+                "demo-05": "1.032775"
+              }
+            },
+            {
+              "date": "2026-12-01",
+              "normalized_nav": {
+                "demo-01": "1.011540",
+                "demo-05": "1.035552"
+              }
+            },
+            {
+              "date": "2026-12-02",
+              "normalized_nav": {
+                "demo-01": "1.012376",
+                "demo-05": "1.038365"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "normalized_nav": {
+                "demo-01": "1.013217",
+                "demo-05": "1.041206"
+              }
+            },
+            {
+              "date": "2026-12-04",
+              "normalized_nav": {
+                "demo-01": "1.014062",
+                "demo-05": "1.044068"
+              }
+            },
+            {
+              "date": "2026-12-07",
+              "normalized_nav": {
+                "demo-01": "1.014910",
+                "demo-05": "1.046942"
+              }
+            },
+            {
+              "date": "2026-12-08",
+              "normalized_nav": {
+                "demo-01": "1.015758",
+                "demo-05": "1.049823"
+              }
+            },
+            {
+              "date": "2026-12-09",
+              "normalized_nav": {
+                "demo-01": "1.016606",
+                "demo-05": "1.052701"
+              }
+            },
+            {
+              "date": "2026-12-10",
+              "normalized_nav": {
+                "demo-01": "1.017452",
+                "demo-05": "1.055567"
+              }
+            },
+            {
+              "date": "2026-12-11",
+              "normalized_nav": {
+                "demo-01": "1.018295",
+                "demo-05": "1.058418"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "normalized_nav": {
+                "demo-01": "1.019134",
+                "demo-05": "1.061242"
+              }
+            },
+            {
+              "date": "2026-12-15",
+              "normalized_nav": {
+                "demo-01": "1.019964",
+                "demo-05": "1.064033"
+              }
+            },
+            {
+              "date": "2026-12-16",
+              "normalized_nav": {
+                "demo-01": "1.020788",
+                "demo-05": "1.066783"
+              }
+            },
+            {
+              "date": "2026-12-17",
+              "normalized_nav": {
+                "demo-01": "1.021603",
+                "demo-05": "1.069486"
+              }
+            },
+            {
+              "date": "2026-12-18",
+              "normalized_nav": {
+                "demo-01": "1.022406",
+                "demo-05": "1.072133"
+              }
+            }
+          ],
+          "observation_count": 30,
+          "period_start": "2026-11-09",
+          "period_end": "2026-12-18",
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "snapshot_id": "2026-12-21T11:57:41.324961Z",
+            "calculation_version": "t4-local-v1",
+            "data_status": "partial",
+            "missing_fields": [
+              "pairs[0].overlap"
+            ]
+          }
+        },
+        "trace_id": "65f5d3364a3c427bb140770bf0c19ddb",
+        "timestamp": "2026-12-21T11:57:41.789146Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/portfolios",
+      "operation_id": "createPortfolio",
+      "request_body": {
+        "name": "筛选快照",
+        "criteria": {
+          "manager_id": "m2"
+        }
+      },
+      "success_status": 201,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "portfolio_id": "54fe39998e464714a1db0a338e3464ff",
+          "owner_id": "demo-r1",
+          "name": "筛选快照",
+          "criteria": {
+            "manager_id": "m2"
+          },
+          "data_date": "2026-12-18",
+          "updated_at": "2026-12-21T11:57:41.897621Z",
+          "version": 1,
+          "created_at": "2026-12-21T11:57:41.897625Z",
+          "fund_ids": [
+            "demo-01"
+          ],
+          "fund_count": 1,
+          "members": [
+            {
+              "fund_id": "demo-01",
+              "fund_code": "000001",
+              "fund_name": "模拟成长基金"
+            }
+          ]
+        },
+        "trace_id": "baf0dde2dccd4a42af3761b1edc3036e",
+        "timestamp": "2026-12-21T11:57:41.915686Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolios",
+      "operation_id": "listPortfolios",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "items": [
+            {
+              "portfolio_id": "54fe39998e464714a1db0a338e3464ff",
+              "owner_id": "demo-r1",
+              "name": "筛选快照",
+              "criteria": {
+                "manager_id": "m2"
+              },
+              "data_date": "2026-12-18",
+              "updated_at": "2026-12-21T11:57:41.897621Z",
+              "version": 1,
+              "created_at": "2026-12-21T11:57:41.897625Z",
+              "fund_ids": [
+                "demo-01"
+              ],
+              "fund_count": 1,
+              "members": [
+                {
+                  "fund_id": "demo-01",
+                  "fund_code": "000001",
+                  "fund_name": "模拟成长基金"
+                }
+              ]
+            }
+          ]
+        },
+        "trace_id": "235dbb74b00a4300ba9ce8a796e2f7d5",
+        "timestamp": "2026-12-21T11:57:41.926301Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portfolios/{portfolio_id}",
+      "operation_id": "getPortfolio",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "portfolio_id": "54fe39998e464714a1db0a338e3464ff",
+          "owner_id": "demo-r1",
+          "name": "筛选快照",
+          "criteria": {
+            "manager_id": "m2"
+          },
+          "data_date": "2026-12-18",
+          "updated_at": "2026-12-21T11:57:41.897621Z",
+          "version": 1,
+          "created_at": "2026-12-21T11:57:41.897625Z",
+          "fund_ids": [
+            "demo-01"
+          ],
+          "fund_count": 1,
+          "members": [
+            {
+              "fund_id": "demo-01",
+              "fund_code": "000001",
+              "fund_name": "模拟成长基金"
+            }
+          ]
+        },
+        "trace_id": "feef3a30a5d9478bb566e4d718a0e08f",
+        "timestamp": "2026-12-21T11:57:41.934869Z"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/portfolios/{portfolio_id}",
+      "operation_id": "editPortfolio",
+      "request_body": {
+        "fund_ids": [
+          "demo-02",
+          "demo-01"
+        ],
+        "version": 1
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "portfolio_id": "54fe39998e464714a1db0a338e3464ff",
+          "owner_id": "demo-r1",
+          "name": "筛选快照",
+          "criteria": {},
+          "data_date": "2026-12-18",
+          "updated_at": "2026-12-21T11:57:41.956314Z",
+          "version": 2,
+          "created_at": "2026-12-21T11:57:41.897625Z",
+          "fund_ids": [
+            "demo-02",
+            "demo-01"
+          ],
+          "fund_count": 2,
+          "members": [
+            {
+              "fund_id": "demo-02",
+              "fund_code": "000002",
+              "fund_name": "模拟稳健基金"
+            },
+            {
+              "fund_id": "demo-01",
+              "fund_code": "000001",
+              "fund_name": "模拟成长基金"
+            }
+          ]
+        },
+        "trace_id": "64fabfbf731b4e8a97a35fbaaf192130",
+        "timestamp": "2026-12-21T11:57:41.964516Z"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/portfolios/{portfolio_id}",
+      "operation_id": "removePortfolio",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "completed": true
+        },
+        "trace_id": "1fdb2a6cc50546ab90be5ba914e70c54",
+        "timestamp": "2026-12-21T11:57:42.005920Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/fund-library/history",
+      "operation_id": "libraryHistory",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "library_entry_id": "ae5ce984517b43c9bf920c01b49ca186",
+              "entered_at": "2026-12-21T11:57:41.069933Z",
+              "exited_at": "2026-12-21T11:57:41.186906Z",
+              "fund": {
+                "fund_id": "demo-01",
+                "fund_code": "000001",
+                "fund_name": "模拟成长基金",
+                "fund_type": "equity",
+                "risk_level": "R1",
+                "rating": "A",
+                "is_complex": false,
+                "complexity_reason": null,
+                "established_date": "2020-01-01",
+                "in_library": false,
+                "is_watched": false,
+                "has_alert": false,
+                "nav_date": "2026-12-18",
+                "unit_nav": "1.4054",
+                "daily_return": "0.000786",
+                "latest_size_cny": "200000000.00",
+                "latest_size_date": "2026-09-30",
+                "is_mini": false,
+                "company": {
+                  "company_id": "c1",
+                  "name": "示例基金管理公司"
+                },
+                "managers": [
+                  {
+                    "manager_id": "m1",
+                    "name": "示例经理甲",
+                    "start_date": "2020-01-01"
+                  },
+                  {
+                    "manager_id": "m2",
+                    "name": "示例经理乙",
+                    "start_date": "2024-01-01"
+                  }
+                ],
+                "management_fee_rate": "0.012000",
+                "custody_fee_rate": "0.001500",
+                "metrics": {
+                  "return_1m": "0.017830",
+                  "return_3m": "0.027612",
+                  "return_6m": "0.057920",
+                  "return_1y": "0.117522",
+                  "return_3y": "0.381429",
+                  "annualized_return": "0.117522",
+                  "excess_return": "0.043772",
+                  "peer_percentile": null,
+                  "annualized_volatility": "0.005680",
+                  "max_drawdown": "0.002183",
+                  "downside_risk": "0.000640",
+                  "top10_concentration": null,
+                  "sharpe": null,
+                  "sortino": null,
+                  "calmar": "53.836617",
+                  "information_ratio": null,
+                  "manager_tenure_years": null,
+                  "selection_score": null,
+                  "timing_score": null,
+                  "max_drawdown_date": "2026-05-01",
+                  "recovery_date": "2026-05-21",
+                  "recovery_status": "recovered",
+                  "manager_total_size_cny": null,
+                  "largest_industry": null
+                },
+                "metric_windows": [
+                  {
+                    "metric_keys": [
+                      "metrics.return_1m"
+                    ],
+                    "period_key": "1m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-11-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 23,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3m"
+                    ],
+                    "period_key": "3m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-09-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-09-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 66,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_6m"
+                    ],
+                    "period_key": "6m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-06-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-06-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 132,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_1y"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3y"
+                    ],
+                    "period_key": "3y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2023-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2023-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 785,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.annualized_return",
+                      "metrics.annualized_volatility",
+                      "metrics.max_drawdown",
+                      "metrics.downside_risk",
+                      "metrics.excess_return",
+                      "metrics.calmar"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": "b1"
+                  }
+                ],
+                "metric_period": "1y",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "max_drawdown": "0.002183",
+                "sharpe": null,
+                "annualized_return": "0.117522",
+                "annualized_volatility": "0.005680",
+                "return_1m": "0.017830",
+                "return_3m": "0.027612",
+                "return_6m": "0.057920",
+                "return_1y": "0.117522",
+                "return_3y": "0.381429"
+              },
+              "application_id": "92cbb561b23d450aaa771d2e1124f018",
+              "applicant_id": "demo-r1",
+              "reviewer_id": "demo-admin",
+              "due_diligence": "已完成",
+              "active_alert_count": 0,
+              "exit_application_id": "a51430d81eea4d6a970c7d6491eeb0bc"
             }
           ],
           "page": 1,
           "page_size": 20,
           "total": 1
         },
-        "trace_id": "sample-trace-001",
-        "timestamp": "2026-12-18T02:00:00Z"
+        "trace_id": "328847ebf85b46618a655d4c0fec6b7f",
+        "timestamp": "2026-12-21T11:57:42.038885Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/fund-library",
+      "operation_id": "listLibrary",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "items": [
+            {
+              "library_entry_id": "entry-04",
+              "entered_at": "2026-12-21T11:57:38.307826Z",
+              "exited_at": null,
+              "fund": {
+                "fund_id": "demo-04",
+                "fund_code": "000004",
+                "fund_name": "模拟小规模基金",
+                "fund_type": "index_etf",
+                "risk_level": "R4",
+                "rating": "A",
+                "is_complex": false,
+                "complexity_reason": null,
+                "established_date": "2020-01-01",
+                "in_library": true,
+                "is_watched": false,
+                "has_alert": true,
+                "nav_date": "2026-12-18",
+                "unit_nav": "1.4214",
+                "daily_return": "0.002058",
+                "latest_size_cny": "30000000.00",
+                "latest_size_date": "2026-09-30",
+                "is_mini": true,
+                "company": {
+                  "company_id": "c1",
+                  "name": "示例基金管理公司"
+                },
+                "managers": [
+                  {
+                    "manager_id": "m1",
+                    "name": "示例经理甲",
+                    "start_date": "2020-01-01"
+                  }
+                ],
+                "management_fee_rate": "0.012000",
+                "custody_fee_rate": "0.001500",
+                "metrics": {
+                  "return_1m": "0.048286",
+                  "return_3m": "0.039147",
+                  "return_6m": "0.084930",
+                  "return_1y": "0.163427",
+                  "return_3y": "0.359847",
+                  "annualized_return": "0.163427",
+                  "excess_return": "0.089678",
+                  "peer_percentile": null,
+                  "annualized_volatility": "0.022688",
+                  "max_drawdown": "0.051583",
+                  "downside_risk": "0.011302",
+                  "top10_concentration": null,
+                  "sharpe": null,
+                  "sortino": null,
+                  "calmar": "3.168261",
+                  "information_ratio": null,
+                  "manager_tenure_years": null,
+                  "selection_score": null,
+                  "timing_score": null,
+                  "max_drawdown_date": "2026-05-19",
+                  "recovery_date": "2026-07-06",
+                  "recovery_status": "recovered",
+                  "manager_total_size_cny": null,
+                  "largest_industry": null
+                },
+                "metric_windows": [
+                  {
+                    "metric_keys": [
+                      "metrics.return_1m"
+                    ],
+                    "period_key": "1m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-11-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-11-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 23,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3m"
+                    ],
+                    "period_key": "3m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-09-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-09-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 66,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_6m"
+                    ],
+                    "period_key": "6m",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2026-06-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2026-06-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 132,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_1y"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.return_3y"
+                    ],
+                    "period_key": "3y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2023-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2023-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 785,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": null
+                  },
+                  {
+                    "metric_keys": [
+                      "metrics.annualized_return",
+                      "metrics.annualized_volatility",
+                      "metrics.max_drawdown",
+                      "metrics.downside_risk",
+                      "metrics.excess_return",
+                      "metrics.calmar"
+                    ],
+                    "period_key": "1y",
+                    "as_of_date": "2026-12-18",
+                    "requested_start_date": "2025-12-18",
+                    "requested_end_date": "2026-12-18",
+                    "period_start": "2025-12-18",
+                    "period_end": "2026-12-18",
+                    "observation_count": 262,
+                    "min_observation_count": 2,
+                    "coverage_status": "full",
+                    "calculation_version": "t4-local-v1",
+                    "benchmark_id": "b1"
+                  }
+                ],
+                "metric_period": "1y",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "max_drawdown": "0.051583",
+                "sharpe": null,
+                "annualized_return": "0.163427",
+                "annualized_volatility": "0.022688",
+                "return_1m": "0.048286",
+                "return_3m": "0.039147",
+                "return_6m": "0.084930",
+                "return_1y": "0.163427",
+                "return_3y": "0.359847"
+              },
+              "application_id": null,
+              "applicant_id": null,
+              "reviewer_id": null,
+              "due_diligence": null,
+              "active_alert_count": 1,
+              "exit_application_id": null
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "trace_id": "ce05a0b7aae847c992d186a57b6e7454",
+        "timestamp": "2026-12-21T11:57:42.053989Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/fund-library/{library_entry_id}",
+      "operation_id": "getLibraryEntry",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "library_entry_id": "entry-04",
+          "entered_at": "2026-12-21T11:57:38.307826Z",
+          "exited_at": null,
+          "fund": {
+            "fund_id": "demo-04",
+            "fund_code": "000004",
+            "fund_name": "模拟小规模基金",
+            "fund_type": "index_etf",
+            "risk_level": "R4",
+            "rating": "A",
+            "is_complex": false,
+            "complexity_reason": null,
+            "established_date": "2020-01-01",
+            "in_library": true,
+            "is_watched": false,
+            "has_alert": true,
+            "nav_date": "2026-12-18",
+            "unit_nav": "1.4214",
+            "daily_return": "0.002058",
+            "latest_size_cny": "30000000.00",
+            "latest_size_date": "2026-09-30",
+            "is_mini": true,
+            "company": {
+              "company_id": "c1",
+              "name": "示例基金管理公司"
+            },
+            "managers": [
+              {
+                "manager_id": "m1",
+                "name": "示例经理甲",
+                "start_date": "2020-01-01"
+              }
+            ],
+            "management_fee_rate": "0.012000",
+            "custody_fee_rate": "0.001500",
+            "metrics": {
+              "return_1m": "0.048286",
+              "return_3m": "0.039147",
+              "return_6m": "0.084930",
+              "return_1y": "0.163427",
+              "return_3y": "0.359847",
+              "annualized_return": "0.163427",
+              "excess_return": "0.089678",
+              "peer_percentile": null,
+              "annualized_volatility": "0.022688",
+              "max_drawdown": "0.051583",
+              "downside_risk": "0.011302",
+              "top10_concentration": null,
+              "sharpe": null,
+              "sortino": null,
+              "calmar": "3.168261",
+              "information_ratio": null,
+              "manager_tenure_years": null,
+              "selection_score": null,
+              "timing_score": null,
+              "max_drawdown_date": "2026-05-19",
+              "recovery_date": "2026-07-06",
+              "recovery_status": "recovered",
+              "manager_total_size_cny": null,
+              "largest_industry": null
+            },
+            "metric_windows": [
+              {
+                "metric_keys": [
+                  "metrics.return_1m"
+                ],
+                "period_key": "1m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-11-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-11-18",
+                "period_end": "2026-12-18",
+                "observation_count": 23,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3m"
+                ],
+                "period_key": "3m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-09-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-09-18",
+                "period_end": "2026-12-18",
+                "observation_count": 66,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_6m"
+                ],
+                "period_key": "6m",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2026-06-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2026-06-18",
+                "period_end": "2026-12-18",
+                "observation_count": 132,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_1y"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 262,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.return_3y"
+                ],
+                "period_key": "3y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2023-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2023-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 785,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": null
+              },
+              {
+                "metric_keys": [
+                  "metrics.annualized_return",
+                  "metrics.annualized_volatility",
+                  "metrics.max_drawdown",
+                  "metrics.downside_risk",
+                  "metrics.excess_return",
+                  "metrics.calmar"
+                ],
+                "period_key": "1y",
+                "as_of_date": "2026-12-18",
+                "requested_start_date": "2025-12-18",
+                "requested_end_date": "2026-12-18",
+                "period_start": "2025-12-18",
+                "period_end": "2026-12-18",
+                "observation_count": 262,
+                "min_observation_count": 2,
+                "coverage_status": "full",
+                "calculation_version": "t4-local-v1",
+                "benchmark_id": "b1"
+              }
+            ],
+            "metric_period": "1y",
+            "period_start": "2025-12-18",
+            "period_end": "2026-12-18",
+            "max_drawdown": "0.051583",
+            "sharpe": null,
+            "annualized_return": "0.163427",
+            "annualized_volatility": "0.022688",
+            "return_1m": "0.048286",
+            "return_3m": "0.039147",
+            "return_6m": "0.084930",
+            "return_1y": "0.163427",
+            "return_3y": "0.359847"
+          },
+          "application_id": null,
+          "applicant_id": null,
+          "reviewer_id": null,
+          "due_diligence": null,
+          "active_alert_count": 1,
+          "exit_application_id": null
+        },
+        "trace_id": "d21bfec9bafe453391dd19749ee32095",
+        "timestamp": "2026-12-21T11:57:42.087168Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/alert-rules",
+      "operation_id": "listRules",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "items": [
+            {
+              "rule_id": "d29a7882a41046e7ba7e0faeaebd29b2",
+              "enabled": true,
+              "version": 1,
+              "updated_at": "2026-12-21T11:57:38.311863Z",
+              "retired_at": null,
+              "comparison": "lt",
+              "metric_key": "latest_size_cny",
+              "threshold": "50000000.00"
+            }
+          ]
+        },
+        "trace_id": "1d0f5e229e06470a9a7bc977f18b46bc",
+        "timestamp": "2026-12-21T11:57:42.116882Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alert-rules",
+      "operation_id": "createRule",
+      "request_body": {
+        "metric_key": "rating",
+        "comparison": "eq",
+        "threshold": "A",
+        "enabled": true
+      },
+      "success_status": 201,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "rule_id": "b8620c67b0ab421f8519ef2cfbe89673",
+          "enabled": true,
+          "version": 1,
+          "updated_at": "2026-12-21T11:57:42.141510Z",
+          "retired_at": null,
+          "comparison": "eq",
+          "metric_key": "rating",
+          "threshold": "A"
+        },
+        "trace_id": "a7e2411ed7d14003afe87a3284addd6c",
+        "timestamp": "2026-12-21T11:57:42.155915Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alerts/scan",
+      "operation_id": "scanAlerts",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "created": 1,
+          "active": 2,
+          "data_date": "2026-12-18"
+        },
+        "trace_id": "b4c721fb519848de8571e42465169a13",
+        "timestamp": "2026-12-21T11:57:42.176640Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/alerts",
+      "operation_id": "listAlerts",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "page": 1,
+          "page_size": 20,
+          "total": 1,
+          "items": [
+            {
+              "alert_id": "f8097902cdd24951a66e9401648e3c96",
+              "rule_id": "b8620c67b0ab421f8519ef2cfbe89673",
+              "fund_id": "demo-04",
+              "reason": "评级 A 触发规则 eq A",
+              "triggered_at": "2026-12-21T11:57:42.166270Z",
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "library_entry_id": "entry-04",
+              "evidence": {
+                "metric_key": "rating",
+                "comparison": "eq",
+                "threshold": "A",
+                "actual_value": "A",
+                "version": 1,
+                "period_start": null,
+                "period_end": null,
+                "data_date": "2026-12-18"
+              },
+              "fund_name": "模拟小规模基金",
+              "status": "active",
+              "exit_application_id": null
+            }
+          ]
+        },
+        "trace_id": "8197eef43ab945fe88bd54e2f6ded09f",
+        "timestamp": "2026-12-21T11:57:42.237364Z"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/alert-rules/{rule_id}",
+      "operation_id": "updateRule",
+      "request_body": {
+        "metric_key": "rating",
+        "comparison": "eq",
+        "threshold": "B",
+        "enabled": true,
+        "version": 1
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "rule_id": "b8620c67b0ab421f8519ef2cfbe89673",
+          "enabled": true,
+          "version": 2,
+          "updated_at": "2026-12-21T11:57:42.246790Z",
+          "retired_at": null,
+          "comparison": "eq",
+          "metric_key": "rating",
+          "threshold": "B"
+        },
+        "trace_id": "58063636116d4eeea77e05348332bd91",
+        "timestamp": "2026-12-21T11:57:42.259724Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/alerts/{alert_id}",
+      "operation_id": "getAlert",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "alert_id": "f8097902cdd24951a66e9401648e3c96",
+          "rule_id": "b8620c67b0ab421f8519ef2cfbe89673",
+          "fund_id": "demo-04",
+          "reason": "评级 A 触发规则 eq A",
+          "triggered_at": "2026-12-21T11:57:42.166270Z",
+          "resolved_at": null,
+          "resolved_by": null,
+          "resolution_note": null,
+          "library_entry_id": "entry-04",
+          "evidence": {
+            "metric_key": "rating",
+            "comparison": "eq",
+            "threshold": "A",
+            "actual_value": "A",
+            "version": 1,
+            "period_start": null,
+            "period_end": null,
+            "data_date": "2026-12-18"
+          },
+          "fund_name": "模拟小规模基金",
+          "status": "active",
+          "exit_application_id": null
+        },
+        "trace_id": "c98a53ad67a24d07b196dfd7858b7fad",
+        "timestamp": "2026-12-21T11:57:42.277702Z"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/alert-rules/{rule_id}",
+      "operation_id": "retireRule",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "rule_id": "b8620c67b0ab421f8519ef2cfbe89673",
+          "enabled": false,
+          "version": 3,
+          "updated_at": "2026-12-21T11:57:42.286187Z",
+          "retired_at": "2026-12-21T11:57:42.286172Z",
+          "comparison": "eq",
+          "metric_key": "rating",
+          "threshold": "B"
+        },
+        "trace_id": "56f07900eab0470ba3398dcb20eadeff",
+        "timestamp": "2026-12-21T11:57:42.297522Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alerts/{alert_id}/resolve",
+      "operation_id": "resolveAlert",
+      "request_body": {
+        "resolution_note": "已复核"
+      },
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "alert_id": "f8097902cdd24951a66e9401648e3c96",
+          "rule_id": "b8620c67b0ab421f8519ef2cfbe89673",
+          "fund_id": "demo-04",
+          "reason": "评级 A 触发规则 eq A",
+          "triggered_at": "2026-12-21T11:57:42.166270Z",
+          "resolved_at": "2026-12-21T11:57:42.314131Z",
+          "resolved_by": "demo-admin",
+          "resolution_note": "已复核",
+          "library_entry_id": "entry-04",
+          "evidence": {
+            "metric_key": "rating",
+            "comparison": "eq",
+            "threshold": "A",
+            "actual_value": "A",
+            "version": 1,
+            "period_start": null,
+            "period_end": null,
+            "data_date": "2026-12-18"
+          },
+          "fund_name": "模拟小规模基金",
+          "status": "resolved",
+          "exit_application_id": null
+        },
+        "trace_id": "a586056b15e94b5f8e583a550bb26836",
+        "timestamp": "2026-12-21T11:57:42.328578Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "operation_id": "logout",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "completed": true
+        },
+        "trace_id": "d783119228de4e9886e565c656f75cbf",
+        "timestamp": "2026-12-21T11:57:42.484908Z"
       }
     }
   ]

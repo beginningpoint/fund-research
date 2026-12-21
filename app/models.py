@@ -67,6 +67,9 @@ class Company(Base):
     name = C(String(120), nullable=False, index=True)
     established_date = C(Date)
     size_cny = C(CNY)
+    size_date = C(Date)
+    full_name = C(String(200))
+    performance = C(JSON)
 
 
 class Manager(Base):
@@ -75,6 +78,8 @@ class Manager(Base):
     name = C(String(100), nullable=False, index=True)
     career_start = C(Date)
     education = C(String(100))
+    tenure_return = C(RATE)
+    representative_ids = C(JSON)
 
 
 class Benchmark(Base):
@@ -98,7 +103,7 @@ class Fund(Base):
     subscription_status = C(String(16), default="unknown", nullable=False)
     redemption_status = C(String(16), default="unknown", nullable=False)
     rating = C(String(40))
-    is_complex = C(Boolean, default=False, nullable=False)
+    is_complex = C(Boolean, comment="NULL 表示准入分类待核验")
     complexity_reason = C(String(255))
     tags = C(JSON, default=list, nullable=False)
     source_name = C(String(120), nullable=False)
@@ -157,6 +162,15 @@ class Snapshot(Base):
     unit_nav = C(PRICE)
     daily_return = C(RATE)
     return_1y = C(RATE, index=True)
+    return_1m = C(RATE, index=True)
+    return_3m = C(RATE, index=True)
+    return_6m = C(RATE, index=True)
+    return_3y = C(RATE, index=True)
+    drawdown_3y = C(RATE, index=True)
+    risk_3y = C(JSON)
+    windows = C(JSON)
+    as_of_date = C(Date)
+    calculation_version = C(String(80))
     max_drawdown = C(RATE, index=True)
     latest_size_date = C(Date)
     latest_size_cny = C(CNY, index=True)
@@ -234,6 +248,8 @@ class Application(Base):
     status = C(String(12), nullable=False, default="pending")
     # MySQL UNIQUE permits multiple NULLs; settled applications release the slot.
     pending_fund = C(ID, unique=True)
+    alert_id = C(ID, index=True)
+    library_entry_id = C(ID, index=True)
     reason = C(Text, nullable=False)
     due_diligence = C(Text)
     applicant_id = C(ID, FK("app_user.user_id"), nullable=False)
@@ -257,9 +273,22 @@ class Application(Base):
 class Library(Base):
     __tablename__ = "fund_library"
     fund_id = fund_key(True)
+    library_entry_id = C(ID, unique=True, nullable=False, default=uid)
     application_id = C(ID, FK("library_application.application_id"), unique=True)
     entered_at = C(DateTime, nullable=False, default=now)
     due_diligence = C(Text, nullable=False)
+
+
+class LibraryHistory(Base):
+    __tablename__ = "library_history"
+    library_entry_id = pk()
+    fund_id = fund_key()
+    application_id = C(ID, FK("library_application.application_id"), unique=True)
+    entered_at = C(DateTime, nullable=False)
+    due_diligence = C(Text, nullable=False)
+    exit_application_id = C(ID, FK("library_application.application_id"), unique=True)
+    exited_at = C(DateTime)
+    __table_args__ = (Index("ix_history_fund", "fund_id", "entered_at"),)
 
 
 class Rule(Base):
@@ -267,6 +296,11 @@ class Rule(Base):
     rule_id = pk()
     metric = C(String(48), nullable=False)
     threshold = C(Numeric(25, 8), nullable=False)
+    rating_value = C(String(40))
+    comparison = C(String(5))
+    version = C(Integer, nullable=False, default=1, server_default="1")
+    updated_at = C(DateTime, default=now)
+    retired_at = C(DateTime)
     enabled = C(Boolean, nullable=False, default=True)
 
 
@@ -278,6 +312,11 @@ class Alert(Base):
     reason = C(String(255), nullable=False)
     triggered_at = C(DateTime, default=now, nullable=False)
     resolved_at = C(DateTime)
+    resolved_by = C(ID, FK("app_user.user_id"))
+    resolution_note = C(Text)
+    library_entry_id = C(ID)
+    evidence = C(JSON, comment="触发时的规则版本、阈值、观测值和统计区间")
+    active_key = C(String(135), unique=True)
     __table_args__ = (Index("ix_alert_active", "resolved_at", "triggered_at"),)
 
 
@@ -290,6 +329,7 @@ class Audit(Base):
     resource_type = C(String(50), nullable=False)
     resource_id = C(ID, nullable=False)
     summary = C(String(255), nullable=False)
+    trace_id = C(ID, index=True)
     created_at = C(DateTime, default=now, nullable=False, index=True)
 
 
@@ -336,6 +376,9 @@ class Portfolio(Base):
     owner_id = C(ID, FK("app_user.user_id"), nullable=False)
     name = C(String(100), nullable=False)
     criteria = C(JSON, nullable=False)
+    data_date = C(Date)
+    updated_at = C(DateTime, default=now)
+    version = C(Integer, nullable=False, default=1, server_default="1")
     created_at = C(DateTime, default=now, nullable=False)
     __table_args__ = (UniqueConstraint("owner_id", "name"),)
 
@@ -345,6 +388,7 @@ class Member(Base):
     portfolio_id = C(ID, FK("research_portfolio.portfolio_id"), primary_key=True)
     fund_id = fund_key(True)
     position = C(Integer, nullable=False)
+    snapshot = C(JSON)
     __table_args__ = (UniqueConstraint("portfolio_id", "position"),)
 
 
@@ -354,4 +398,5 @@ class Diagnosis(Base):
     data_date = C(Date, primary_key=True)
     model_version = C(String(64), primary_key=True)
     result = C(JSON, nullable=False)
+    generated_at = C(DateTime, default=now)
     created_at = C(DateTime, default=now, nullable=False)

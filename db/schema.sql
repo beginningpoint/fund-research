@@ -6,6 +6,11 @@ CREATE TABLE alert_rule (
 	rule_id VARCHAR(64) NOT NULL,
 	metric VARCHAR(48) NOT NULL,
 	threshold NUMERIC(25, 8) NOT NULL,
+	rating_value VARCHAR(40),
+	comparison VARCHAR(5),
+	version INTEGER NOT NULL DEFAULT '1',
+	updated_at DATETIME,
+	retired_at DATETIME,
 	enabled BOOL NOT NULL,
 	PRIMARY KEY (rule_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
@@ -32,6 +37,9 @@ CREATE TABLE fund_company (
 	name VARCHAR(120) NOT NULL,
 	established_date DATE,
 	size_cny NUMERIC(22, 2),
+	size_date DATE,
+	full_name VARCHAR(200),
+	performance JSON,
 	PRIMARY KEY (company_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
@@ -42,6 +50,8 @@ CREATE TABLE fund_manager (
 	name VARCHAR(100) NOT NULL,
 	career_start DATE,
 	education VARCHAR(100),
+	tenure_return NUMERIC(20, 10),
+	representative_ids JSON,
 	PRIMARY KEY (manager_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
@@ -55,12 +65,15 @@ CREATE TABLE audit_log (
 	resource_type VARCHAR(50) NOT NULL,
 	resource_id VARCHAR(64) NOT NULL,
 	summary VARCHAR(255) NOT NULL,
+	trace_id VARCHAR(64),
 	created_at DATETIME NOT NULL,
 	PRIMARY KEY (log_id),
 	FOREIGN KEY(actor_id) REFERENCES app_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 CREATE INDEX ix_audit_log_created_at ON audit_log (created_at);
+
+CREATE INDEX ix_audit_log_trace_id ON audit_log (trace_id);
 
 CREATE TABLE benchmark_quote (
 	benchmark_id VARCHAR(64) NOT NULL,
@@ -89,7 +102,7 @@ CREATE TABLE fund (
 	subscription_status VARCHAR(16) NOT NULL,
 	redemption_status VARCHAR(16) NOT NULL,
 	rating VARCHAR(40),
-	is_complex BOOL NOT NULL,
+	is_complex BOOL COMMENT 'NULL 表示准入分类待核验',
 	complexity_reason VARCHAR(255),
 	tags JSON NOT NULL,
 	source_name VARCHAR(120) NOT NULL,
@@ -111,6 +124,9 @@ CREATE TABLE research_portfolio (
 	owner_id VARCHAR(64) NOT NULL,
 	name VARCHAR(100) NOT NULL,
 	criteria JSON NOT NULL,
+	data_date DATE,
+	updated_at DATETIME,
+	version INTEGER NOT NULL DEFAULT '1',
 	created_at DATETIME NOT NULL,
 	PRIMARY KEY (portfolio_id),
 	UNIQUE (owner_id, name),
@@ -163,6 +179,7 @@ CREATE TABLE diagnosis_cache (
 	data_date DATE NOT NULL,
 	model_version VARCHAR(64) NOT NULL,
 	result JSON NOT NULL,
+	generated_at DATETIME,
 	created_at DATETIME NOT NULL,
 	PRIMARY KEY (fund_id, data_date, model_version),
 	FOREIGN KEY(fund_id) REFERENCES fund (fund_id)
@@ -175,9 +192,16 @@ CREATE TABLE fund_alert (
 	reason VARCHAR(255) NOT NULL,
 	triggered_at DATETIME NOT NULL,
 	resolved_at DATETIME,
+	resolved_by VARCHAR(64),
+	resolution_note TEXT,
+	library_entry_id VARCHAR(64),
+	evidence JSON COMMENT '触发时的规则版本、阈值、观测值和统计区间',
+	active_key VARCHAR(135),
 	PRIMARY KEY (alert_id),
 	FOREIGN KEY(rule_id) REFERENCES alert_rule (rule_id),
-	FOREIGN KEY(fund_id) REFERENCES fund (fund_id)
+	FOREIGN KEY(fund_id) REFERENCES fund (fund_id),
+	FOREIGN KEY(resolved_by) REFERENCES app_user (user_id),
+	UNIQUE (active_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 CREATE INDEX ix_alert_active ON fund_alert (resolved_at, triggered_at);
@@ -221,6 +245,15 @@ CREATE TABLE fund_snapshot (
 	unit_nav NUMERIC(20, 8),
 	daily_return NUMERIC(20, 10),
 	return_1y NUMERIC(20, 10),
+	return_1m NUMERIC(20, 10),
+	return_3m NUMERIC(20, 10),
+	return_6m NUMERIC(20, 10),
+	return_3y NUMERIC(20, 10),
+	drawdown_3y NUMERIC(20, 10),
+	risk_3y JSON,
+	windows JSON,
+	as_of_date DATE,
+	calculation_version VARCHAR(80),
 	max_drawdown NUMERIC(20, 10),
 	latest_size_date DATE,
 	latest_size_cny NUMERIC(22, 2),
@@ -236,11 +269,21 @@ CREATE TABLE fund_snapshot (
 	FOREIGN KEY(fund_id) REFERENCES fund (fund_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+CREATE INDEX ix_fund_snapshot_drawdown_3y ON fund_snapshot (drawdown_3y);
+
 CREATE INDEX ix_fund_snapshot_latest_size_cny ON fund_snapshot (latest_size_cny);
 
 CREATE INDEX ix_fund_snapshot_max_drawdown ON fund_snapshot (max_drawdown);
 
+CREATE INDEX ix_fund_snapshot_return_1m ON fund_snapshot (return_1m);
+
 CREATE INDEX ix_fund_snapshot_return_1y ON fund_snapshot (return_1y);
+
+CREATE INDEX ix_fund_snapshot_return_3m ON fund_snapshot (return_3m);
+
+CREATE INDEX ix_fund_snapshot_return_3y ON fund_snapshot (return_3y);
+
+CREATE INDEX ix_fund_snapshot_return_6m ON fund_snapshot (return_6m);
 
 CREATE TABLE fund_tenure (
 	fund_id VARCHAR(64) NOT NULL,
@@ -273,6 +316,8 @@ CREATE TABLE library_application (
 	request_type VARCHAR(10) NOT NULL,
 	status VARCHAR(12) NOT NULL,
 	pending_fund VARCHAR(64),
+	alert_id VARCHAR(64),
+	library_entry_id VARCHAR(64),
 	reason TEXT NOT NULL,
 	due_diligence TEXT,
 	applicant_id VARCHAR(64) NOT NULL,
@@ -295,10 +340,15 @@ CREATE INDEX ix_app_owner ON library_application (applicant_id, status, created_
 
 CREATE INDEX ix_app_status ON library_application (status, created_at);
 
+CREATE INDEX ix_library_application_alert_id ON library_application (alert_id);
+
+CREATE INDEX ix_library_application_library_entry_id ON library_application (library_entry_id);
+
 CREATE TABLE portfolio_member (
 	portfolio_id VARCHAR(64) NOT NULL,
 	fund_id VARCHAR(64) NOT NULL,
 	position INTEGER NOT NULL,
+	snapshot JSON,
 	PRIMARY KEY (portfolio_id, fund_id),
 	UNIQUE (portfolio_id, position),
 	FOREIGN KEY(portfolio_id) REFERENCES research_portfolio (portfolio_id),
@@ -350,13 +400,33 @@ CREATE TABLE fund_holding (
 
 CREATE TABLE fund_library (
 	fund_id VARCHAR(64) NOT NULL,
+	library_entry_id VARCHAR(64) NOT NULL,
 	application_id VARCHAR(64),
 	entered_at DATETIME NOT NULL,
 	due_diligence TEXT NOT NULL,
 	PRIMARY KEY (fund_id),
 	FOREIGN KEY(fund_id) REFERENCES fund (fund_id),
+	UNIQUE (library_entry_id),
 	UNIQUE (application_id),
 	FOREIGN KEY(application_id) REFERENCES library_application (application_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE library_history (
+	library_entry_id VARCHAR(64) NOT NULL,
+	fund_id VARCHAR(64) NOT NULL,
+	application_id VARCHAR(64),
+	entered_at DATETIME NOT NULL,
+	due_diligence TEXT NOT NULL,
+	exit_application_id VARCHAR(64),
+	exited_at DATETIME,
+	PRIMARY KEY (library_entry_id),
+	FOREIGN KEY(fund_id) REFERENCES fund (fund_id),
+	UNIQUE (application_id),
+	FOREIGN KEY(application_id) REFERENCES library_application (application_id),
+	UNIQUE (exit_application_id),
+	FOREIGN KEY(exit_application_id) REFERENCES library_application (application_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE INDEX ix_history_fund ON library_history (fund_id, entered_at);
 
 INSERT INTO sync_state (id) VALUES (1);

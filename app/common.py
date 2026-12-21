@@ -1,5 +1,6 @@
 import hmac
 import secrets
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import pbkdf2_hmac, sha256
@@ -11,6 +12,9 @@ from sqlalchemy.orm import Session
 
 from .db import now
 from .models import Audit, Fund, SessionToken, SyncState, User
+
+trace = ContextVar("trace", default=None)
+VERSION = "t4-local-v1"
 
 
 class Problem(Exception):
@@ -85,6 +89,7 @@ Researcher = Annotated[User, Depends(role("researcher"))]
 def audit(db, user, action, resource, key, summary):
     db.add(
         Audit(
+            trace_id=trace.get(),
             actor_id=user.user_id,
             actor_name=user.display_name,
             action=action,
@@ -134,9 +139,15 @@ def publication(db):
     return db.get(SyncState, 1).data_date
 
 
-def meta(day, missing=(), unavailable=False):
+def meta(db, missing=(), unavailable=False):
+    state = db.get(SyncState, 1)
+    day = state.data_date
+    stamp = timestamp(state.last_success_at) if state.last_success_at else None
     return dict(
         data_date=day,
+        as_of_date=day,
+        snapshot_id=stamp,
+        calculation_version=VERSION if day else None,
         data_status="unavailable" if unavailable else ("partial" if missing else "ready"),
         missing_fields=list(missing),
     )

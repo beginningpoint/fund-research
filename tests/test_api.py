@@ -123,11 +123,13 @@ def test_workflow(service):
     assert call(other, "GET", path)["total"] == 0
     assert call(r, "GET", "/dashboard")["pending_applications"] == []
     assert call(admin, "GET", "/dashboard")["pending_application_count"] == 1
-    call(r, "POST", key + "/decision", 403, {"decision": "approved"})
+    call(r, "POST", key + "/decision", 403, {"decision": "approved", "comment": ""})
     call(admin, "POST", key + "/decision", 422, {"decision": "rejected", "comment": " "})
 
     def approve(_):
-        return admin.post("/api/v1" + key + "/decision", json={"decision": "approved"}).status_code
+        return admin.post(
+            "/api/v1" + key + "/decision", json={"decision": "approved", "comment": ""}
+        ).status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(approve, range(2))) == [200, 409]
@@ -153,6 +155,128 @@ def test_workflow(service):
     assert call(admin, "GET", jp)["status"] == "succeeded"
     assert call(admin, "GET", jp + "/logs")["total"] >= 2
     assert call(r, "GET", "/sync-status")["active_job_id"] is None
+    # Validate query capabilities used by the workbench, including period consistency.
+    custom = call(r, "GET", "/funds/demo-01/performance?start_date=2026-12-14&end_date=2026-12-18")
+    assert custom["metric_period"] == "custom" and len(custom["drawdowns"]) == 5
+    assert custom["metric_windows"][0]["period_key"] == "custom"
+    call(r, "GET", "/funds?junk=1", 400)
+    call(r, "GET", "/funds?max_drawdown=1.000001", 400)
+    call(r, "GET", "/funds?as_of_date=2025-01-01", 400)
+    call(r, "GET", "/funds?min_return_3m=0.300000&max_return_3m=0.100000", 400)
+    call(r, "GET", "/funds/demo-01/performance?start_date=2025-12-18", 400)
+    call(
+        r,
+        "GET",
+        "/funds/demo-01/performance?metric_period=1y&start_date=2025-12-18&end_date=2026-12-18",
+        400,
+    )
+    options = "?metric_period=3y&sort_by=max_drawdown&sort_order=desc"
+    results = call(r, "GET", "/funds" + options)["items"]
+    assert results[-1]["max_drawdown"] is None
+    assert all(row["metric_period"] == "3y" for row in results)
+    three = call(r, "GET", "/funds/demo-01/portrait?metric_period=3y")
+    assert three["profile"]["metrics"]["max_drawdown"] == three["performance"]["metrics"]["max_drawdown"]
+    assert three["profile"]["metrics"]["return_3y"] is not None
+    assert three["holdings"]["top10_concentration"] == "0.080000"
+    assert call(r, "GET", "/funds/demo-02?metric_period=3y")["metrics"]["max_drawdown"] is None
+    assert call(r, "GET", "/funds/demo-01/diagnosis")["status"] == "unavailable"
+    assert call(r, "GET", "/companies?min_manager_count=2")["items"][0]["fund_count"] == 6
+    assert (
+        call(r, "GET", "/managers?education=博士&min_managed_size_cny=100.00")["items"][0]["manager_id"]
+        == "m2"
+    )
+    assert call(r, "GET", "/managers?representative_fund_keyword=稳健")["total"] == 1
+    comparison = call(r, "POST", "/comparison", body={"fund_ids": ["demo-01", "demo-02"]})
+    assert comparison["observation_count"] > 250 and comparison["pairs"][0]["overlap"] is None
+    assert set(comparison["series"][0]["normalized_nav"].values()) == {"1.000000"}
+    call(r, "POST", "/comparison", 422, {"fund_ids": ["demo-01", "demo-01"]})
+    assert call(r, "GET", "/dashboard")["pending_application_count"] is None
+    call(r, "POST", path, 503, {**entry, "fund_id": "demo-06"})
+
+    def excel(route):
+        from io import BytesIO
+
+        from openpyxl import load_workbook
+
+        resp = r.get("/api/v1" + route)
+        assert resp.status_code == 200, resp.text[:200]
+        data = list(load_workbook(BytesIO(resp.content)).active.values)
+        name = "/funds/export" if route.startswith("/funds/") else "/portfolios/{portfolio_id}/export"
+        covered.add(spec["paths"][name]["get"]["operationId"])
+        return [x[0] for x in data[1:]]
+
+    assert excel("/funds/export?manager_id=m2&page=2&page_size=1") == ["000001"]
+    portfolio = call(
+        r, "POST", "/portfolios", 201, {"name": "筛选快照", "criteria": {"manager_id": "m2"}}
+    )
+    pp = "/portfolios/" + portfolio["portfolio_id"]
+    assert call(r, "GET", "/portfolios")["total"] == 1
+    assert call(r, "GET", pp)["fund_ids"] == ["demo-01"]
+    call(other, "GET", pp, 404)
+    call(r, "PUT", pp, body={"fund_ids": ["demo-02", "demo-01"], "version": 1})
+    call(r, "PUT", pp, 409, {"name": "覆盖", "version": 1})
+    assert excel(pp + "/export") == ["000002", "000001"]
+    call(r, "DELETE", pp)
+    call(r, "GET", pp, 404)
+    history = call(r, "GET", "/fund-library/history?fund_id=demo-01")
+    assert history["items"][0]["exited_at"] and history["items"][0]["exit_application_id"]
+    current = call(r, "GET", "/fund-library?has_alert=true")["items"][0]
+    key = current["library_entry_id"]
+    assert call(r, "GET", "/fund-library/" + key)["due_diligence"] is None
+    assert call(admin, "GET", "/fund-library/" + key)["due_diligence"]
+    assert current["active_alert_count"] == 1
+    rules = "/alert-rules"
+    call(r, "GET", rules, 403)
+    assert call(admin, "GET", rules)["total"] == 1
+    body = dict(metric_key="rating", comparison="eq", threshold="A", enabled=True)
+    call(admin, "POST", rules, 422, {**body, "comparison": "gte"})
+    call(admin, "POST", rules, 422, {**body, "metric_key": "max_drawdown", "threshold": "1.000001"})
+    rule = call(admin, "POST", rules, 201, body)
+    rid = rule["rule_id"]
+    rp = rules + "/" + rid
+    assert call(admin, "POST", "/alerts/scan")["created"] == 1
+    assert call(admin, "POST", "/alerts/scan")["created"] == 0
+    dash = call(admin, "GET", "/dashboard")
+    assert dash["active_alert_count"] == 2 and dash["active_alert_fund_count"] == 1
+    alert = call(r, "GET", "/alerts?status=active&rule_id=" + rid)["items"][0]
+    ap = "/alerts/" + alert["alert_id"]
+    call(admin, "PUT", rp, body={**body, "threshold": "B", "version": 1})
+    call(admin, "PUT", rp, 409, {**body, "version": 1})
+    assert call(r, "GET", ap)["evidence"]["threshold"] == "A"
+    call(admin, "DELETE", rp + "?version=2")
+    call(r, "POST", ap + "/resolve", 403, {"resolution_note": "跟踪"})
+    call(admin, "POST", ap + "/resolve", body={"resolution_note": "已复核"})
+    call(admin, "POST", ap + "/resolve", 409, {"resolution_note": "重复"})
+    assert call(r, "GET", "/fund-library")["total"] == 1
+    logs = call(admin, "GET", "/audit-logs?action=alert_resolved")
+    assert logs["items"][0]["trace_id"]
+    out = dict(
+        fund_id="demo-04",
+        reason="预警出库",
+        request_type="exit",
+        library_entry_id=key,
+        alert_id=alert["alert_id"],
+    )
+    call(r, "POST", path, 409, out)
+    live = call(r, "GET", "/alerts?status=active")["items"][0]
+    out["alert_id"] = live["alert_id"]
+    proposal = call(r, "POST", path, 201, out)
+    assert call(other, "GET", "/alerts/" + live["alert_id"])["exit_application_id"] is None
+    call(
+        admin,
+        "POST",
+        path + "/" + proposal["application_id"] + "/decision",
+        422,
+        dict(decision="approved"),
+    )
+    call(
+        admin,
+        "POST",
+        path + "/" + proposal["application_id"] + "/decision",
+        body=dict(decision="approved", comment=""),
+    )
+    assert call(r, "GET", "/alerts?status=active")["total"] == 0
+    assert call(r, "GET", "/fund-library")["total"] == 0
     call(r, "POST", "/auth/logout")
     call(r, "GET", "/auth/me", 401)
     assert covered == {op["operationId"] for group in spec["paths"].values() for op in group.values()}

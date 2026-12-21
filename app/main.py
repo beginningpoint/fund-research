@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
@@ -12,16 +12,27 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from . import catalog, operations, workflow
-from .common import Problem, timestamp
+from . import (
+    catalog,
+    comparison,
+    directories,
+    governance,
+    operations,
+    portfolios,
+    workflow,
+)
+from .common import Problem, timestamp, trace
 from .db import database, now, uid
+from .queries import check_query
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "docs/api/openapi.yaml"
 
 
 def envelope(data, code="OK", message="成功"):
-    return dict(code=code, message=message, data=data, trace_id=uid(), timestamp=timestamp(now()))
+    return dict(
+        code=code, message=message, data=data, trace_id=trace.get() or uid(), timestamp=timestamp(now())
+    )
 
 
 class Success(JSONResponse):
@@ -38,7 +49,7 @@ def error(exc):
 def create_app(factory=None):
     app = FastAPI(
         title="基金研究工作台",
-        version="0.2.0-rc.1",
+        version="0.3.0",
         default_response_class=Success,
         docs_url=None,
         redoc_url=None,
@@ -54,8 +65,8 @@ def create_app(factory=None):
     ]
     if "*" in origins:
         raise RuntimeError("携带会话的访问需要明确来源")
-    for mod in (catalog, operations, workflow):
-        app.include_router(mod.router, prefix="/api/v1")
+    for mod in (portfolios, directories, comparison, catalog, operations, workflow, governance):
+        app.include_router(mod.router, prefix="/api/v1", dependencies=[Depends(check_query)])
 
     app.mount("/_swagger", StaticFiles(directory=ROOT / "static/swagger"), name="swagger")
 
@@ -106,6 +117,7 @@ def create_app(factory=None):
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
+        trace.set(uid())
         if request.method in {"POST", "PUT", "DELETE", "PATCH"}:
             origin = request.headers.get("origin")
             same = str(request.base_url).rstrip("/")

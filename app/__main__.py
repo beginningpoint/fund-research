@@ -33,7 +33,9 @@ def export():
         )
     sql.append("INSERT INTO sync_state (id) VALUES (1);")
     (ROOT / "db").mkdir(exist_ok=True)
-    (ROOT / "db/schema.sql").write_text("\n\n".join(sql) + "\n", encoding="utf-8")
+    (ROOT / "db/schema.sql").write_text(
+        "\n".join(x.rstrip() for x in "\n\n".join(sql).splitlines()) + "\n", encoding="utf-8"
+    )
 
 
 def is_research_service(port):
@@ -44,9 +46,10 @@ def is_research_service(port):
         response = conn.getresponse()
         if response.status != 200:
             return False
-        spec = json.loads(response.read(1024 * 1024))
+        spec = json.loads(response.read(4 * 1024 * 1024))
         return (
             spec["info"]["title"] == "智投顾 · 基金研究工作台"
+            and spec["info"]["version"] == "0.3.0"
             and spec["paths"]["/funds"]["get"]["operationId"] == "listFunds"
             and "/library-applications" in spec["paths"]
         )
@@ -85,7 +88,7 @@ def run_demo(requested_port):
             # Keep the same socket from selection through startup to avoid a second bind.
             folder = ROOT / "runtime"
             folder.mkdir(exist_ok=True)
-            factory = database("sqlite:///" + (folder / "demo.sqlite").as_posix())
+            factory = database("sqlite:///" + (folder / "demo-v03.sqlite").as_posix())
             seed(factory)
             config = uvicorn.Config(create_app(factory), host="127.0.0.1", port=port)
             print(f"演示模式：6 只模拟基金，非真实行情。接口文档 {url}", flush=True)

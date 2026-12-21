@@ -7,7 +7,7 @@ from decimal import Decimal as D
 
 from sqlalchemy import select
 
-from .common import Problem, fmt, publication
+from .common import VERSION, Problem, fmt, publication
 from .models import Nav, Quote, Size, Snapshot
 
 
@@ -18,7 +18,9 @@ def shift(day, months):
     return date(y, m + 1, min(day.day, monthrange(y, m + 1)[1]))
 
 
-def window(db, fund, start, end):
+def window(db, fund, start, end, period=None):
+    if bool(start) != bool(end) or (start and period):
+        raise Problem(400, "起止日期须成对传入，不能同时指定周期")
     if start and end and start > end:
         raise Problem(400, "起始日期不能晚于结束日期")
     day = publication(db)
@@ -30,7 +32,8 @@ def window(db, fund, start, end):
     ).all()
     if not rows:
         return [], {}
-    start = start or shift(rows[-1].nav_date, -12)
+    if not start:
+        start = baseline(rows, 36 if period == "3y" else 12)[0].nav_date
     quotes = quote_map(db, fund.benchmark_id, start, stop)
     return [n for n in rows if n.nav_date >= start], quotes
 
@@ -161,27 +164,86 @@ def refresh(db, fund, day):
     snap.latest_size_date = sizes[0].report_date if sizes else None
     snap.latest_size_cny = sizes[0].size_cny if sizes else None
     snap.average_size_4q_cny = sum(s.size_cny for s in sizes) / 4 if len(sizes) == 4 else None
-    if not rows:
-        snap.nav_date = snap.unit_nav = snap.daily_return = snap.return_1y = None
-        snap.period_start = snap.period_end = snap.max_drawdown = None
-        snap.metrics, snap.radar = {}, {}
-        return
-    snap.nav_date, snap.unit_nav = rows[-1].nav_date, rows[-1].unit_nav
+    snap.as_of_date, snap.calculation_version = day, VERSION
+    snap.nav_date = rows[-1].nav_date if rows else None
+    snap.unit_nav = rows[-1].unit_nav if rows else None
     snap.daily_return = rows[-1].adjusted_nav / rows[-2].adjusted_nav - 1 if len(rows) > 1 else None
-    start = shift(rows[-1].nav_date, -12)
-    selected = [n for n in rows if n.nav_date >= start]
-    snap.period_start, snap.period_end = selected[0].nav_date, rows[-1].nav_date
-    stats, _ = risk(selected, quote_map(db, fund.benchmark_id, start, day))
-    stats.update(trailing(rows))
-    calculated = (
+    if snap.period_end != snap.nav_date:
+        snap.metrics, snap.radar, snap.risk_3y = {}, {}, {}
+        snap.peer_count = None
+    fixed = trailing(rows) if rows else {"return_" + key: None for key in TERMS}
+    for key, value in fixed.items():
+        setattr(snap, key, D(value) if value is not None else None)
+    windows = {}
+    for key, months in TERMS.items():
+        selected = baseline(rows, months)
+        full = fixed["return_" + key] is not None and len(selected) > 1
+        target = shift(snap.nav_date or day, -months)
+        windows[key] = coverage(day, key, ["metrics.return_" + key], selected, target, day, full)
+        if key not in ("1y", "3y"):
+            continue
+        stats = {}
+        if full:
+            quotes = quote_map(db, fund.benchmark_id, selected[0].nav_date, day)
+            stats, _ = risk(selected, quotes)
+        risk_window = coverage(day, key, RISK_FIELDS, selected, target, day, full, fund.benchmark_id)
+        windows["risk_" + key] = risk_window
+        drawdown = D(stats["max_drawdown"]) if full else None
+        if key == "1y":
+            snap.period_start = selected[0].nav_date if selected else None
+            snap.period_end = snap.nav_date
+            snap.max_drawdown = drawdown
+            snap.metrics = {**(snap.metrics or {}), **stats, **fixed} if full else fixed
+        else:
+            snap.drawdown_3y = drawdown
+            snap.risk_3y = {**(snap.risk_3y or {}), **stats, **fixed} if full else fixed
+    snap.windows = windows
+
+
+TERMS = {"1m": 1, "3m": 3, "6m": 6, "1y": 12, "3y": 36}
+RISK_FIELDS = [
+    "metrics." + name
+    for name in (
         "annualized_return",
+        "annualized_volatility",
+        "max_drawdown",
+        "downside_risk",
         "excess_return",
         "calmar",
-        "downside_risk",
-        "annualized_volatility",
     )
-    for key in calculated:
-        stats.setdefault(key, None)
-    snap.metrics = {**(snap.metrics or {}), **stats}
-    snap.return_1y = D(stats["return_1y"]) if stats["return_1y"] else None
-    snap.max_drawdown = D(stats["max_drawdown"]) if stats["max_drawdown"] else None
+]
+
+
+def baseline(rows, months):
+    if not rows:
+        return []
+    target = shift(rows[-1].nav_date, -months)
+    for i in range(len(rows) - 1, -1, -1):
+        if rows[i].nav_date <= target:
+            return rows[i:]
+    return rows
+
+
+def coverage(day, key, fields, rows, start, end, full, benchmark=None):
+    def iso(d):
+        return d.isoformat() if d else None
+
+    return dict(
+        metric_keys=fields,
+        period_key=key,
+        as_of_date=iso(day),
+        requested_start_date=iso(start),
+        requested_end_date=iso(end),
+        period_start=iso(rows[0].nav_date) if rows else None,
+        period_end=iso(rows[-1].nav_date) if rows else None,
+        observation_count=len(rows),
+        min_observation_count=2,
+        coverage_status="full" if full else ("insufficient" if rows else "missing"),
+        calculation_version=VERSION,
+        benchmark_id=benchmark,
+    )
+
+
+def windows_for(snap, period):
+    windows = snap.windows or {}
+    return [windows[k] for k in [*TERMS, "risk_" + period] if k in windows]

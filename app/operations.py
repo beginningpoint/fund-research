@@ -21,6 +21,7 @@ from .common import (
     shanghai_today,
 )
 from .db import now, write
+from .governance import scan
 from .models import (
     Alert,
     Application,
@@ -31,8 +32,6 @@ from .models import (
     Library,
     Nav,
     Quote,
-    Rule,
-    Snapshot,
     SyncState,
 )
 from .workflow import Body, application_data
@@ -61,7 +60,7 @@ def dashboard(db: DB, user: Actor):
         .order_by(Alert.triggered_at.desc(), Alert.alert_id)
         .limit(5)
     )
-    pending_count, pending = 0, []
+    pending_count, pending = None, []
     if user.role == "admin":
         pending_count = db.scalar(
             select(func.count()).select_from(Application).filter_by(status="pending")
@@ -99,9 +98,12 @@ def dashboard(db: DB, user: Actor):
                 )
             )
     return dict(
-        meta=meta(day, [] if benchmarks else ["benchmarks"]),
+        meta=meta(db, [] if benchmarks else ["benchmarks"]),
         covered_fund_count=db.scalar(select(func.count()).select_from(Fund)),
         library_fund_count=total,
+        active_alert_fund_count=db.scalar(
+            select(func.count(func.distinct(Alert.fund_id))).where(active)
+        ),
         active_alert_count=db.scalar(select(func.count()).select_from(Alert).where(active)),
         pending_application_count=pending_count,
         pending_applications=pending,
@@ -114,27 +116,6 @@ def dashboard(db: DB, user: Actor):
         ],
         benchmarks=benchmarks,
     )
-
-
-def scan(db):
-    rules = db.scalars(select(Rule).filter_by(enabled=True)).all()
-    existing = set(
-        db.execute(select(Alert.rule_id, Alert.fund_id).where(Alert.resolved_at.is_(None))).all()
-    )
-    for snap in db.scalars(
-        select(Snapshot).join(Library, Library.fund_id == Snapshot.fund_id).with_for_update()
-    ):
-        for rule in rules:
-            if rule.metric == "max_drawdown":
-                hit = snap.max_drawdown is not None and snap.max_drawdown > rule.threshold
-                reason = "最大回撤超过阈值"
-            elif rule.metric == "latest_size_cny":
-                hit = snap.latest_size_cny is not None and snap.latest_size_cny < rule.threshold
-                reason = "基金规模低于下限"
-            else:
-                continue
-            if hit and (rule.rule_id, snap.fund_id) not in existing:
-                db.add(Alert(rule_id=rule.rule_id, fund_id=snap.fund_id, reason=reason))
 
 
 class JobRequest(Body):
@@ -155,7 +136,7 @@ def run_job(factory, key):
             log(db, key, "开始读取本地行情与已披露规模")
         with factory.begin() as db:
             job = db.get(Job, key)
-            state = db.get(SyncState, 1)
+            state = db.get(SyncState, 1, with_for_update=True)
             day = state.data_date
             if job.job_type == "sync":
                 day = db.scalar(select(func.max(Nav.nav_date)).where(Nav.nav_date <= shanghai_today()))
@@ -163,6 +144,7 @@ def run_job(factory, key):
                 raise Problem(503, "没有可发布的新数据，请检查净值入库日期")
             for fund in db.scalars(select(Fund).order_by(Fund.fund_id)):
                 refresh(db, fund, day)
+            state.data_date = day
             db.flush()
             scan(db)
             job.status, job.progress_percent, job.finished_at, job.data_date = (

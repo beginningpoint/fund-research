@@ -20,8 +20,16 @@ from .common import (
     paginate,
     serialize,
 )
-from .db import now, write
-from .models import Alert, Application, Audit, Library, SessionToken, User
+from .db import now, uid, write
+from .models import (
+    Alert,
+    Application,
+    Audit,
+    Library,
+    LibraryHistory,
+    SessionToken,
+    User,
+)
 
 router = APIRouter()
 
@@ -82,6 +90,9 @@ def logout(user: Actor, request: Request, response: Response, db: DB):
 
 
 class Apply(Body):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    alert_id: str | None = Field(None, min_length=1, max_length=64)
+    library_entry_id: str | None = Field(None, min_length=1, max_length=64)
     fund_id: str = Field(min_length=1)
     request_type: Literal["entry", "exit"]
     reason: str = Field(min_length=1, max_length=2000)
@@ -89,7 +100,8 @@ class Apply(Body):
 
     @model_validator(mode="after")
     def check(self):
-        self.reason = self.reason.strip()
+        if self.request_type == "entry" and (self.alert_id or self.library_entry_id):
+            raise Problem(422, "仅出库申请允许关联预警和在库记录")
         self.due_diligence = (self.due_diligence or "").strip() or None
         if not self.reason:
             raise Problem(422, "请填写申请理由", details=[dict(field="reason", reason="不可为空")])
@@ -102,11 +114,11 @@ class Apply(Body):
 
 class Decision(Body):
     decision: Literal["approved", "rejected"]
-    comment: str | None = Field(None, max_length=2000)
+    model_config = ConfigDict(str_strip_whitespace=True)
+    comment: str = Field(max_length=2000)
 
     @model_validator(mode="after")
     def check(self):
-        self.comment = (self.comment or "").strip() or None
         if self.decision == "rejected" and not self.comment:
             raise Problem(422, "驳回必须填写原因", details=[dict(field="comment", reason="驳回必填")])
         return self
@@ -122,6 +134,8 @@ def eligibility(db, fund, kind):
     member = db.scalar(select(Library).filter_by(fund_id=fund.fund_id).with_for_update())
     if kind == "entry" and fund.is_complex:
         raise Problem(409, fund.complexity_reason or "复杂产品禁止入库", "COMPLEX_FUND_FORBIDDEN")
+    if kind == "entry" and (not fund.fund_type or fund.is_complex is None):
+        raise Problem(503, "分类或复杂性未核验，暂不能入库")
     if kind == "entry" and member:
         raise Problem(409, "基金已在库")
     if kind == "exit" and not member:
@@ -133,7 +147,20 @@ def eligibility(db, fund, kind):
 def submit(body: Apply, db: DB, user: Researcher):
     with write(db):
         fund = fund_or_404(db, body.fund_id, True)
-        eligibility(db, fund, body.request_type)
+        member = eligibility(db, fund, body.request_type)
+        if member:
+            if body.library_entry_id and member.library_entry_id != body.library_entry_id:
+                raise Problem(409, "在库批次已变更")
+            body.library_entry_id = member.library_entry_id
+            if body.alert_id:
+                alert = db.get(Alert, body.alert_id, with_for_update=True)
+                if (
+                    not alert
+                    or alert.fund_id != fund.fund_id
+                    or alert.library_entry_id != member.library_entry_id
+                    or alert.resolved_at
+                ):
+                    raise Problem(409, "预警与当前在库基金不匹配或已解除")
         if db.scalar(select(Application).filter_by(pending_fund=fund.fund_id)):
             raise Problem(409, "该基金已有待审批申请")
         a = Application(**body.model_dump(), pending_fund=fund.fund_id, applicant_id=user.user_id)
@@ -155,12 +182,15 @@ def applications(
     user: Actor,
     db: DB,
     paging: Page,
+    fund_id: str | None = None,
     status: Literal["pending", "approved", "rejected"] | None = None,
     request_type: Literal["entry", "exit"] | None = None,
 ):
     q = select(Application)
     if user.role != "admin":
         q = q.filter_by(applicant_id=user.user_id)
+    if fund_id:
+        q = q.filter_by(fund_id=fund_id)
     if status:
         q = q.filter_by(status=status)
     if request_type:
@@ -195,17 +225,33 @@ def decide(application_id: str, body: Decision, db: DB, user: Admin):
             fund = fund_or_404(db, a.fund_id, True)
             member = eligibility(db, fund, a.request_type)
             if a.request_type == "entry":
-                db.add(
-                    Library(
-                        fund_id=a.fund_id, application_id=a.application_id, due_diligence=a.due_diligence
-                    )
+                a.library_entry_id = uid()
+                entry = dict(
+                    library_entry_id=a.library_entry_id,
+                    fund_id=a.fund_id,
+                    application_id=a.application_id,
+                    due_diligence=a.due_diligence,
+                    entered_at=now(),
                 )
+                db.add_all([Library(**entry), LibraryHistory(**entry)])
             else:
+                if member.library_entry_id != a.library_entry_id:
+                    raise Problem(409, "在库批次已变更")
+                record = db.get(LibraryHistory, a.library_entry_id, with_for_update=True)
+                if not record or record.exited_at:
+                    raise Problem(409, "在库记录异常")
+                record.exit_application_id = a.application_id
+                record.exited_at = now()
                 db.delete(member)
                 db.execute(
                     update(Alert)
                     .where(Alert.fund_id == a.fund_id, Alert.resolved_at.is_(None))
-                    .values(resolved_at=now())
+                    .values(
+                        resolved_at=now(),
+                        resolved_by=user.user_id,
+                        resolution_note="出库审批通过",
+                        active_key=None,
+                    )
                 )
         a.status, a.pending_fund = body.decision, None
         a.reviewer_id, a.decision_comment, a.decided_at = user.user_id, body.comment, now()
@@ -231,6 +277,9 @@ def audits(
         "application_approved",
         "application_rejected",
         "rule_updated",
+        "rule_created",
+        "rule_retired",
+        "alerts_scanned",
         "alert_resolved",
         "sync_requested",
     ]
