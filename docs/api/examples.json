@@ -3723,7 +3723,8 @@
         "name": "筛选快照",
         "criteria": {
           "manager_id": "m2"
-        }
+        },
+        "description": ""
       },
       "success_status": 201,
       "response": {
@@ -3750,7 +3751,8 @@
               "fund_code": "000001",
               "fund_name": "模拟成长基金"
             }
-          ]
+          ],
+          "description": ""
         },
         "trace_id": "baf0dde2dccd4a42af3761b1edc3036e",
         "timestamp": "2026-12-21T11:57:41.915686Z"
@@ -3791,7 +3793,8 @@
                   "fund_code": "000001",
                   "fund_name": "模拟成长基金"
                 }
-              ]
+              ],
+              "description": ""
             }
           ]
         },
@@ -3829,7 +3832,8 @@
               "fund_code": "000001",
               "fund_name": "模拟成长基金"
             }
-          ]
+          ],
+          "description": ""
         },
         "trace_id": "feef3a30a5d9478bb566e4d718a0e08f",
         "timestamp": "2026-12-21T11:57:41.934869Z"
@@ -3844,7 +3848,8 @@
           "demo-02",
           "demo-01"
         ],
-        "version": 1
+        "version": 1,
+        "description": ""
       },
       "success_status": 200,
       "response": {
@@ -3875,7 +3880,8 @@
               "fund_code": "000001",
               "fund_name": "模拟成长基金"
             }
-          ]
+          ],
+          "description": ""
         },
         "trace_id": "64fabfbf731b4e8a97a35fbaaf192130",
         "timestamp": "2026-12-21T11:57:41.964516Z"

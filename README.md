@@ -12,7 +12,7 @@ T4 后端 0.3.0，FastAPI + Pydantic 2 + SQLAlchemy 2 + MySQL 8。提供 47 个�
 | 公司、经理 | GET /companies、/managers | 使用 company_id、manager_id 在基金列表反查。 |
 | 画像 | GET /funds/{fund_id}/portrait | 一次返回概况、走势、业绩、持仓、归因和公告首屏；可单独调用各页签。 |
 | 关注、对比 | /watchlist、POST /comparison | 关注按人隔离；对比 2–4 只不同基金，按共同净值日对齐，同报告期对比前十持仓。 |
-| 待研组合 | /portfolios、GET /portfolios/{portfolio_id}/export | 用 fund_ids 或不含分页的 criteria 保存有序快照，更新携带 version。 |
+| 待研组合 | /portfolios、GET /portfolios/{portfolio_id}/export | 用 fund_ids 或不含分页的 criteria 保存有序快照，更新携带 version。组合说明 description 最多 500 字，省略保留原值，空字符串清空，不接受 null。 |
 | 出入库 | /library-applications、/fund-library、/fund-library/history | 按批次记录入库、出库和关联预警；审批需传 comment，通过可为空字符串，驳回须写原因。 |
 | 风险 | /alert-rules、/alerts、POST /alerts/scan | 管理员增改、停启、归档、扫描、解除；研究员可查看预警并发起出库。 |
 | 诊断 | GET /funds/{fund_id}/diagnosis | 仅读取当前发布日缓存；没有报告则返回 unavailable。 |

@@ -375,6 +375,7 @@ class Portfolio(Base):
     portfolio_id = pk()
     owner_id = C(ID, FK("app_user.user_id"), nullable=False)
     name = C(String(100), nullable=False)
+    description = C(String(500), nullable=False, default="", server_default="")
     criteria = C(JSON, nullable=False)
     data_date = C(Date)
     updated_at = C(DateTime, default=now)

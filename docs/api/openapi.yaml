@@ -4943,6 +4943,7 @@ paths:
                         - fund_id: demo-01
                           fund_code: '000001'
                           fund_name: 模拟成长基金
+                        description: ''
                     trace_id: 235dbb74b00a4300ba9ce8a796e2f7d5
                     timestamp: '2026-12-21T11:57:41.926301Z'
         '400':
@@ -4999,6 +5000,7 @@ paths:
                       - fund_id: demo-01
                         fund_code: '000001'
                         fund_name: 模拟成长基金
+                      description: ''
                     trace_id: baf0dde2dccd4a42af3761b1edc3036e
                     timestamp: '2026-12-21T11:57:41.915686Z'
         '400':
@@ -5029,6 +5031,7 @@ paths:
               name: 筛选快照
               criteria:
                 manager_id: m2
+              description: ''
   /portfolios/{portfolio_id}:
     get:
       operationId: getPortfolio
@@ -5073,6 +5076,7 @@ paths:
                       - fund_id: demo-01
                         fund_code: '000001'
                         fund_name: 模拟成长基金
+                      description: ''
                     trace_id: feef3a30a5d9478bb566e4d718a0e08f
                     timestamp: '2026-12-21T11:57:41.934869Z'
         '400':
@@ -5139,6 +5143,7 @@ paths:
                       - fund_id: demo-01
                         fund_code: '000001'
                         fund_name: 模拟成长基金
+                      description: ''
                     trace_id: 64fabfbf731b4e8a97a35fbaaf192130
                     timestamp: '2026-12-21T11:57:41.964516Z'
         '400':
@@ -5170,6 +5175,7 @@ paths:
               - demo-02
               - demo-01
               version: 1
+              description: ''
     delete:
       operationId: removePortfolio
       tags:
@@ -10485,6 +10491,10 @@ components:
             - fund_code
             - fund_name
             additionalProperties: false
+        description:
+          type: string
+          maxLength: 500
+          description: 组合研究说明。空字符串表示未填写或清空；编辑时省略表示保留原说明。
       required:
       - portfolio_id
       - name
@@ -10497,6 +10507,7 @@ components:
       - criteria
       - fund_ids
       - members
+      - description
       additionalProperties: false
     PortfolioCreate:
       type: object
@@ -10519,6 +10530,11 @@ components:
         criteria:
           type: object
           description: 不带分页的 /funds 筛选字段。省略 fund_ids 时传 criteria 保存所有结果。
+        description:
+          type: string
+          maxLength: 500
+          description: 组合研究说明。空字符串表示未填写或清空；编辑时省略表示保留原说明。
+          default: ''
       required:
       - name
       additionalProperties: false
@@ -10568,6 +10584,11 @@ components:
           minItems: 1
           maxItems: 500
           uniqueItems: true
+        description:
+          type: string
+          maxLength: 500
+          description: 组合研究说明。空字符串表示未填写或清空；编辑时省略表示保留原说明。
+          default: ''
       required:
       - version
       additionalProperties: false
@@ -10576,6 +10597,8 @@ components:
         - fund_ids
       - required:
         - name
+      - required:
+        - description
     PortfolioPageResponse:
       type: object
       properties:

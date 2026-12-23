@@ -123,6 +123,7 @@ CREATE TABLE research_portfolio (
 	portfolio_id VARCHAR(64) NOT NULL,
 	owner_id VARCHAR(64) NOT NULL,
 	name VARCHAR(100) NOT NULL,
+	description VARCHAR(500) NOT NULL DEFAULT '',
 	criteria JSON NOT NULL,
 	data_date DATE,
 	updated_at DATETIME,

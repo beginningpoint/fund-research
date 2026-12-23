@@ -210,12 +210,29 @@ def test_workflow(service):
         r, "POST", "/portfolios", 201, {"name": "筛选快照", "criteria": {"manager_id": "m2"}}
     )
     pp = "/portfolios/" + portfolio["portfolio_id"]
+    assert portfolio["description"] == ""
     assert call(r, "GET", "/portfolios")["total"] == 1
     assert call(r, "GET", pp)["fund_ids"] == ["demo-01"]
     call(other, "GET", pp, 404)
     call(r, "PUT", pp, body={"fund_ids": ["demo-02", "demo-01"], "version": 1})
     call(r, "PUT", pp, 409, {"name": "覆盖", "version": 1})
+    note = "一行说明\n第二行"
+    updated = call(r, "PUT", pp, body={"description": "  " + note + "  ", "version": 2})
+    assert updated["version"] == 3 and updated["description"] == note
+    assert call(r, "GET", "/portfolios")["items"][0]["description"] == note
+    call(other, "PUT", pp, 404, {"version": 3, "description": "修改"})
+    call(r, "PUT", pp, 409, {"version": 2, "description": ""})
+    call(r, "PUT", pp, body={"name": "改名", "version": 3})
+    assert call(r, "GET", pp)["description"] == note
+    for invalid in (None, "超" * 501):
+        call(r, "PUT", pp, 422, {"description": invalid, "version": 4})
+    assert call(r, "PUT", pp, body={"version": 4, "description": ""})["description"] == ""
     assert excel(pp + "/export") == ["000002", "000001"]
+    selected = call(r, "POST", "/portfolios", 201, {
+        "name": "选定基金", "fund_ids": ["demo-02"], "description": "基" * 500,
+    })
+    assert selected["description"] == "基" * 500
+    call(r, "DELETE", "/portfolios/" + selected["portfolio_id"])
     call(r, "DELETE", pp)
     call(r, "GET", pp, 404)
     history = call(r, "GET", "/fund-library/history?fund_id=demo-01")

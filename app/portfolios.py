@@ -31,6 +31,7 @@ Ids = Annotated[list[Id], Field(min_length=1, max_length=500)]
 class Create(Body):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: Name
+    description: str = Field(default="", max_length=500)
     fund_ids: Ids | None = None
     criteria: dict | None = None
 
@@ -38,6 +39,7 @@ class Create(Body):
 class Edit(Body):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: Name | None = None
+    description: str = Field(default="", max_length=500)
     fund_ids: Ids | None = None
     version: int = Field(strict=True, ge=1)
 
@@ -177,7 +179,7 @@ def portfolios(db: DB, user: Researcher, paging: Page):
 @router.post("/portfolios", status_code=201)
 def create(db: DB, user: Researcher, request: Request, body: Create):
     with write(db):
-        obj = Portfolio(owner_id=user.user_id, name=body.name)
+        obj = Portfolio(owner_id=user.user_id, name=body.name, description=body.description)
         db.add(obj)
         with db.no_autoflush:
             replace(db, user, request, obj, body.fund_ids, body.criteria)
@@ -195,10 +197,12 @@ def edit(portfolio_id: str, db: DB, user: Researcher, request: Request, body: Ed
         obj = owned(db, user, portfolio_id, True)
         if body.version != obj.version:
             raise Problem(409, "组合已被更新")
-        if not body.name and not body.fund_ids:
-            raise Problem(422, "请指定新的名称或成员")
+        if not body.name and not body.fund_ids and "description" not in body.model_fields_set:
+            raise Problem(422, "请指定新的名称、说明或成员")
         if body.name:
             obj.name = body.name
+        if "description" in body.model_fields_set:
+            obj.description = body.description
         if body.fund_ids:
             replace(db, user, request, obj, body.fund_ids)
         obj.version += 1
