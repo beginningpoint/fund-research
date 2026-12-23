@@ -1,6 +1,6 @@
 # 基金研究 · 数据入库与交接
 
-联调版 0.3.0。先在空 MySQL 8 库执行 [建表脚本](../db/schema.sql)，或用 Python 初始化，二选一。脚本中主外键、精度、索引、空值、唯一约束可直接查阅。总纲中的 12 组数据拆成 28 张物理表；下列写入边界避免多个模块覆盖同一字段。
+联调版 0.4.0。先在空 MySQL 8 库执行 [建表脚本](../db/schema.sql)，或用 Python 初始化，二选一。脚本中主外键、精度、索引、空值、唯一约束可直接查阅。总纲中的 12 组数据拆成 29 张物理表；下列写入边界避免多个模块覆盖同一字段。
 
 ## 数据团队的交付顺序
 
@@ -26,6 +26,27 @@ library_history 以 library_entry_id 标识每次在库批次。出库仅移除�
 
 ## 新增数据接口
 
-- fund_snapshot：metrics 和 risk_3y 分别存 1y、3y，windows 按 1m、3m、6m、1y、3y、risk_1y、risk_3y 保存实际交易区间与覆盖状态。外部打分应在快照刷新后按批次写入，新净值日会清空旧评分。前端分页核对 meta.snapshot_id（最近一次成功发布时间）。
+- fund_snapshot：metrics 和 risk_3y 分别存 1y、3y，windows 按 1m、3m、6m、1y、3y、risk_1y、risk_3y 保存实际交易区间与覆盖状态。同步或重算只替换本地计算字段。外部数据应按批次更新，具体约定见下文。前端分页核对 meta.snapshot_id（最近一次成功发布时间）。
 - fund_company.performance：以 1y、3y 为键。每个值提供 as_of_date、period_start、period_end、equity_fund_count、fixed_income_fund_count、equity_average_return、fixed_income_average_return、aggregation_method、share_class_policy、classification_policy、weight_date 及 metric_windows。只展示当前发布日数据，缺失不代算。
 - fund_manager：career_start 为从业起始日期，tenure_return 为数据组给出的任职年化收益，representative_ids 为有序基金 ID 数组。在管规模只在所有当前任职基金有同一期规模时相加。跨组独立权限另行对接。
+
+## 0.4 外部指标与版本
+
+- 数据组负责写入 fund_snapshot.metrics / risk_3y 中的 sharpe、peer_percentile 等外部字段、peer_category、peer_count、radar 与 scoring_version。使用同一批次的 external_as_of_date 标注外部指标日期；该日期可为空，不能以同步日代替。列表和画像中的基金摘要、概览、业绩分别返回此日期。展示方应在日期不一致时标明各自日期。
+- 新净值日、历史不足和同日重算都保留外部字段，包括 0 和 null。外部数据过期或需撤回时由提供方明确覆盖或清除。后端负责固定期限收益、年化收益、超额收益、波动率、最大回撤及发生日、恢复日及状态、下行风险和 Calmar；只更新这些本地字段。数据组更新 JSON 时请按键合并，避免覆盖其他来源。
+- 评分版本优先取 fund_snapshot.scoring_version，未填时使用服务端环境变量 SCORING_VERSION。五维评分仅用于默认 1y 概览。归因版本取匹配统计起止日的 fund_attribution.model_version，其次使用 ATTRIBUTION_MODEL_VERSION。仅在同一部署内使用统一版本时设置默认值。未知版本返回 null，不从模型名猜测，未匹配到归因记录也不标注版本。
+
+## 0.4 场内 ETF 与基准指数 K 线
+
+| 示例请求（需会话） | 数据源 |
+| --- | --- |
+| GET /api/v1/funds/demo-04/kline?period=day&start_date=2026-12-14&end_date=2026-12-18 | fund.is_listed_etf=true，使用 etf_quote.fund_id |
+| GET /api/v1/benchmarks/b1/kline?period=week | benchmark_quote.benchmark_id，基准 ID 见基金概览或首页 |
+
+基金类型 index_etf 同时覆盖普通指数基金，不能代替场内资格。只有明确标记 is_listed_etf=true 才查场内行情。两张表按标的和 trade_date 唯一，写入未复权 open_price、high、low、close、volume，不从净值或收益率推导。价格/点位返回四位小数，成交量返回两位小数，ETF 以份计；基准沿用供应方统一成交量口径，不能确认时传 null。
+
+period 可选 day（默认）、week（周一为首日）、month。起止日期成对、首尾包含，默认最近 12 个月。查询不越过全局发布日；首尾周或月仅按查询范围内的交易日计算。bars 按时间升序，period_start 和 date 为首末实际交易日。取首开、最高、最低、末收和成交量之和。无交易记录的日期不填补。
+
+- ready：有效行情。partial：部分柱缺失或缺量；任一天缺量时本柱 volume 为 null，真实零量仍是 "0.00"。
+- 已入库记录的开高低收缺项或不合法时跳过该周期。没有有效柱时 status=unavailable、bars=[]；不适用或未确认上市的产品返回 unsupported。
+- 查询参数错误返回 400，未登录返回 401，标的不存在返回 404。日、周、月均返回相同结构；图表和技术指标由前端使用 bars 计算与展示。

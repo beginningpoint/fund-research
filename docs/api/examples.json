@@ -227,7 +227,9 @@
               "return_3m": "0.027612",
               "return_6m": "0.057920",
               "return_1y": "0.117522",
-              "return_3y": "0.381429"
+              "return_3y": "0.381429",
+              "is_listed_etf": false,
+              "external_as_of_date": null
             }
           ],
           "total": 1,
@@ -437,7 +439,9 @@
             "return_3m": "0.027612",
             "return_6m": "0.057920",
             "return_1y": "0.117522",
-            "return_3y": "0.381429"
+            "return_3y": "0.381429",
+            "is_listed_etf": false,
+            "external_as_of_date": null
           },
           "subscription_status": "open",
           "redemption_status": "open",
@@ -733,7 +737,8 @@
               "radar[3].score",
               "radar[4].score"
             ]
-          }
+          },
+          "external_as_of_date": null
         },
         "trace_id": "93f79794ec6f47159ba18301b346b148",
         "timestamp": "2026-12-21T11:57:40.399346Z"
@@ -856,7 +861,8 @@
               "date": "2026-12-18",
               "drawdown": "0.000000"
             }
-          ]
+          ],
+          "external_as_of_date": null
         },
         "trace_id": "f82b63e7dab345cca0e55c268476c994",
         "timestamp": "2026-12-21T11:57:40.506964Z"
@@ -1235,7 +1241,9 @@
             "return_3m": "0.027612",
             "return_6m": "0.057920",
             "return_1y": "0.117522",
-            "return_3y": "0.381429"
+            "return_3y": "0.381429",
+            "is_listed_etf": false,
+            "external_as_of_date": null
           },
           "note": "跟踪",
           "created_at": "2026-12-21T11:57:40.686243Z",
@@ -1434,7 +1442,9 @@
                 "return_3m": "0.027612",
                 "return_6m": "0.057920",
                 "return_1y": "0.117522",
-                "return_3y": "0.381429"
+                "return_3y": "0.381429",
+                "is_listed_etf": false,
+                "external_as_of_date": null
               },
               "note": "更新",
               "created_at": "2026-12-21T11:57:40.686243Z",
@@ -1963,7 +1973,9 @@
               "return_3m": null,
               "return_6m": null,
               "return_1y": null,
-              "return_3y": null
+              "return_3y": null,
+              "is_listed_etf": false,
+              "external_as_of_date": null
             },
             "subscription_status": "open",
             "redemption_status": "open",
@@ -2502,7 +2514,8 @@
                 "radar[3].score",
                 "radar[4].score"
               ]
-            }
+            },
+            "external_as_of_date": null
           },
           "performance": {
             "period_start": "2026-11-09",
@@ -2810,7 +2823,8 @@
                 "date": "2026-12-18",
                 "drawdown": "0.000000"
               }
-            ]
+            ],
+            "external_as_of_date": null
           },
           "holdings": {
             "report_date": null,
@@ -3241,7 +3255,9 @@
                 "return_3m": "0.027612",
                 "return_6m": "0.057920",
                 "return_1y": "0.117522",
-                "return_3y": "0.381429"
+                "return_3y": "0.381429",
+                "is_listed_etf": false,
+                "external_as_of_date": null
               },
               "metrics": {
                 "return_1m": "0.017830",
@@ -3444,7 +3460,9 @@
                 "return_3m": null,
                 "return_6m": null,
                 "return_1y": null,
-                "return_3y": null
+                "return_3y": null,
+                "is_listed_etf": false,
+                "external_as_of_date": null
               },
               "metrics": {
                 "return_1m": "0.058688",
@@ -4095,7 +4113,9 @@
                 "return_3m": "0.027612",
                 "return_6m": "0.057920",
                 "return_1y": "0.117522",
-                "return_3y": "0.381429"
+                "return_3y": "0.381429",
+                "is_listed_etf": false,
+                "external_as_of_date": null
               },
               "application_id": "92cbb561b23d450aaa771d2e1124f018",
               "applicant_id": "demo-r1",
@@ -4300,7 +4320,9 @@
                 "return_3m": "0.039147",
                 "return_6m": "0.084930",
                 "return_1y": "0.163427",
-                "return_3y": "0.359847"
+                "return_3y": "0.359847",
+                "is_listed_etf": true,
+                "external_as_of_date": null
               },
               "application_id": null,
               "applicant_id": null,
@@ -4503,7 +4525,9 @@
             "return_3m": "0.039147",
             "return_6m": "0.084930",
             "return_1y": "0.163427",
-            "return_3y": "0.359847"
+            "return_3y": "0.359847",
+            "is_listed_etf": true,
+            "external_as_of_date": null
           },
           "application_id": null,
           "applicant_id": null,
@@ -4778,6 +4802,88 @@
         },
         "trace_id": "d783119228de4e9886e565c656f75cbf",
         "timestamp": "2026-12-21T11:57:42.484908Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/funds/{fund_id}/kline",
+      "operation_id": "getEtfKLine",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "instrument_type": "etf",
+          "instrument_id": "demo-04",
+          "name": "模拟小规模基金",
+          "period": "day",
+          "start_date": "2026-12-18",
+          "end_date": "2026-12-18",
+          "bars": [
+            {
+              "period_start": "2026-12-18",
+              "date": "2026-12-18",
+              "open": "1.5300",
+              "high": "1.5440",
+              "low": "1.5210",
+              "close": "1.5270",
+              "volume": "240000.00"
+            }
+          ],
+          "status": "ready",
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "data_status": "ready",
+            "snapshot_id": "2026-12-18T08:00:00.000000Z",
+            "missing_fields": [],
+            "calculation_version": "t4-local-v1"
+          }
+        },
+        "trace_id": "sample-kline-etf",
+        "timestamp": "2026-12-18T08:01:00.000000Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/benchmarks/{benchmark_id}/kline",
+      "operation_id": "getBenchmarkKLine",
+      "request_body": null,
+      "success_status": 200,
+      "response": {
+        "code": "OK",
+        "message": "成功",
+        "data": {
+          "instrument_type": "benchmark",
+          "instrument_id": "b1",
+          "name": "模拟市场基准",
+          "period": "day",
+          "start_date": "2026-12-18",
+          "end_date": "2026-12-18",
+          "bars": [
+            {
+              "period_start": "2026-12-18",
+              "date": "2026-12-18",
+              "open": "3799.0000",
+              "high": "3806.0000",
+              "low": "3795.0000",
+              "close": "3800.0000",
+              "volume": "1218000.00"
+            }
+          ],
+          "status": "ready",
+          "meta": {
+            "data_date": "2026-12-18",
+            "as_of_date": "2026-12-18",
+            "data_status": "ready",
+            "snapshot_id": "2026-12-18T08:00:00.000000Z",
+            "missing_fields": [],
+            "calculation_version": "t4-local-v1"
+          }
+        },
+        "trace_id": "sample-kline-benchmark",
+        "timestamp": "2026-12-18T08:01:00.000000Z"
       }
     }
   ]

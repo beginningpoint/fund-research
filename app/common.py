@@ -72,9 +72,9 @@ def current(request: Request):
         return user
 
 
-def role(name):
+def role(*allowed):
     def permitted(user: User = Depends(current)):
-        if user.role != name:
+        if user.role not in allowed:
             raise Problem(403, "当前角色无此权限")
         return user
 
@@ -82,6 +82,8 @@ def role(name):
 
 
 Actor = Annotated[User, Depends(current)]
+# Reading research data never grants personal workspace write privileges.
+ResearchReader = Annotated[User, Depends(role("researcher", "admin"))]
 Admin = Annotated[User, Depends(role("admin"))]
 Researcher = Annotated[User, Depends(role("researcher"))]
 

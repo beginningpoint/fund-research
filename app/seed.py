@@ -13,6 +13,7 @@ from .models import (
     Attribution,
     Benchmark,
     Company,
+    ETFQuote,
     Fund,
     Holding,
     Library,
@@ -24,6 +25,7 @@ from .models import (
     Report,
     Rule,
     Size,
+    Snapshot,
     SyncState,
     Tenure,
     User,
@@ -40,10 +42,46 @@ def initialize(factory):
             db.add(SyncState(id=1))
 
 
+def seed_market(db):
+    """Only supplement the explicitly synthetic course fixtures, including older demos."""
+    etf = db.get(Fund, "demo-04")
+    if not etf or etf.source_name != "DEMO" or etf.is_listed_etf is False:
+        return
+    if etf.is_listed_etf is None:
+        etf.is_listed_etf = True
+    if not db.scalar(select(ETFQuote.fund_id).filter_by(fund_id=etf.fund_id).limit(1)):
+        # Independent simulated market trades, never derived from unit or adjusted NAV.
+        for i in range(90):
+            day = DEMO_DAY - timedelta(days=i)
+            if day.weekday() < 5:
+                price = D("1.5300") - D("0.0005") * i
+                db.add(
+                    ETFQuote(
+                        fund_id=etf.fund_id,
+                        trade_date=day,
+                        open_price=price,
+                        high=price + D("0.014"),
+                        low=price - D("0.009"),
+                        close=price + (D("0.005") if i % 2 else D("-0.003")),
+                        volume=240000 + i * 100,
+                    )
+                )
+    benchmark = db.get(Benchmark, "b1")
+    if benchmark and benchmark.name == "模拟市场基准":
+        for row in db.scalars(
+            select(Quote).filter_by(benchmark_id="b1", open_price=None, high=None, low=None, volume=None)
+        ):
+            row.open_price = row.close - 1
+            row.high = row.close + 6
+            row.low = row.close - 5
+            row.volume = 1200000 + row.trade_date.day * 1000
+
+
 def seed(factory):
     initialize(factory)
     with factory.begin() as db:
         if db.get(User, "demo-r1") and db.get(Fund, "demo-01"):
+            seed_market(db)
             return
         if db.scalar(select(func.count()).select_from(User)) or db.scalar(
             select(func.count()).select_from(Fund)
@@ -120,6 +158,7 @@ def seed(factory):
                 benchmark_id="b1",
                 risk_level="R" + str(min(5, i)),
                 fund_type=kind,
+                is_listed_etf=i == 4,
                 established_date=days[-30] if i == 5 else date(2020, 1, 1),
                 management_fee_rate=D("0.012"),
                 custody_fee_rate=D("0.0015"),
@@ -153,6 +192,19 @@ def seed(factory):
                         )
                     )
             refresh(db, f, DEMO_DAY)
+        seed_market(db)
+        sample = db.get(Snapshot, "demo-01")
+        sample.scoring_version = "demo-score-v1"
+        sample.external_as_of_date = DEMO_DAY
+        sample.radar = {
+            "return": "72.00",
+            "defense": "66.00",
+            "stability": "83.00",
+            "size": "50.00",
+            "experience": "75.00",
+        }
+        sample.metrics = {**sample.metrics, "sharpe": "0.850000", "peer_percentile": "0.300000"}
+        sample.peer_category, sample.peer_count = "模拟股票型", 10
         db.add(
             Report(
                 report_id="rp1",
@@ -182,6 +234,7 @@ def seed(factory):
                 period_start=date(2025, 12, 18),
                 period_end=DEMO_DAY,
                 model_name="示例模型 v1",
+                model_version="demo-attribution-v1",
                 selection_score=D("0.012"),
                 timing_score=D("-0.002"),
                 style_exposures=[dict(factor="模拟成长", exposure="0.350000")],

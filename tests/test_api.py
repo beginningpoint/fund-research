@@ -179,6 +179,9 @@ def test_workflow(service):
     assert three["profile"]["metrics"]["return_3y"] is not None
     assert three["holdings"]["top10_concentration"] == "0.080000"
     assert call(r, "GET", "/funds/demo-02?metric_period=3y")["metrics"]["max_drawdown"] is None
+    assert call(r, "GET", "/funds/demo-04/kline?period=week")["bars"]
+    assert call(admin, "GET", "/benchmarks/b1/kline?period=month")["bars"]
+    assert call(r, "GET", "/funds/demo-01/kline")["status"] == "unsupported"
     assert call(r, "GET", "/funds/demo-01/diagnosis")["status"] == "unavailable"
     assert call(r, "GET", "/companies?min_manager_count=2")["items"][0]["fund_count"] == 6
     assert (
@@ -228,9 +231,17 @@ def test_workflow(service):
         call(r, "PUT", pp, 422, {"description": invalid, "version": 4})
     assert call(r, "PUT", pp, body={"version": 4, "description": ""})["description"] == ""
     assert excel(pp + "/export") == ["000002", "000001"]
-    selected = call(r, "POST", "/portfolios", 201, {
-        "name": "选定基金", "fund_ids": ["demo-02"], "description": "基" * 500,
-    })
+    selected = call(
+        r,
+        "POST",
+        "/portfolios",
+        201,
+        {
+            "name": "选定基金",
+            "fund_ids": ["demo-02"],
+            "description": "基" * 500,
+        },
+    )
     assert selected["description"] == "基" * 500
     call(r, "DELETE", "/portfolios/" + selected["portfolio_id"])
     call(r, "DELETE", pp)
@@ -316,3 +327,191 @@ def test_failed_publication(service, monkeypatch):
         assert row.status == "failed" and "内部详情" not in row.error_message
         state = session.get(SyncState, 1)
         assert state.last_success_at == before and not state.active_job_id
+
+
+def login_as(service, name):
+    client = TestClient(service)
+    response = client.post("/api/v1/auth/login", json={"username": name, "password": "Demo1234!"})
+    assert response.status_code == 200
+    return client
+
+
+def test_admin_read_only(service):
+    from app.models import Diagnosis
+
+    paths = ["/companies", "/managers", "/funds/demo-02/diagnosis"]
+    public = TestClient(service)
+    for path in paths:
+        assert public.get("/api/v1" + path).status_code == 401
+    with service.state.db.begin() as db:
+        day = db.get(SyncState, 1).data_date
+        db.add(
+            Diagnosis(
+                fund_id="demo-02",
+                data_date=day,
+                model_version="cache-23",
+                result={"report_id": "read-23", "due_diligence_summary": "演示摘要"},
+            )
+        )
+    admin = login_as(service, "admin")
+    analyst = login_as(service, "researcher")
+    for path in paths:
+        endpoint = "/api/v1" + path
+        response = admin.get(endpoint)
+        assert response.status_code == 200
+        data = response.json()["data"]
+        assert data == analyst.get(endpoint).json()["data"]
+        if path.endswith("diagnosis"):
+            assert data["cached"] and data["report_id"] == "read-23"
+        else:
+            assert data["items"]
+        assert set(
+            service.openapi()["paths"][path.replace("demo-02", "{fund_id}")]["get"]["x-roles"]
+        ) == {"admin", "researcher"}
+        assert admin.post(endpoint, json={}).status_code in (400, 403, 405)
+    assert admin.get("/api/v1/portfolios").status_code == 403
+    assert admin.put("/api/v1/watchlist/demo-02", json={"note": "test"}).status_code == 403
+    with service.state.db.begin() as db:
+        db.delete(db.get(Diagnosis, ("demo-02", day, "cache-23")))
+
+
+def test_market_contract(service):
+    from datetime import date
+
+    from app.models import Benchmark, Quote
+
+    with service.state.db.begin() as db:
+        db.add(Benchmark(benchmark_id="bars-test", name="测试指数"))
+        db.flush()
+        for day, op, hi, lo, close, volume in [
+            ("2025-12-31", 11, 14, 9, 12, 0),
+            ("2026-01-02", 12, 15, 10, 13, 125),
+            ("2026-01-05", 13, 17, 8, 10, None),
+            ("2026-02-02", None, None, None, 14, 300),
+            ("2026-12-31", 14, 19, 12, 15, 99),
+        ]:
+            db.add(
+                Quote(
+                    benchmark_id="bars-test",
+                    trade_date=date.fromisoformat(day),
+                    open_price=op,
+                    high=hi,
+                    low=lo,
+                    close=close,
+                    volume=volume,
+                )
+            )
+    path = "/api/v1/benchmarks/bars-test/kline"
+    assert TestClient(service).get(path).status_code == 401
+    c = login_as(service, "researcher")
+    for qs in [
+        "period=year",
+        "period=day&period=week",
+        "start_date=2026-01-01",
+        "start_date=2026-02-01&end_date=2026-01-01",
+        "end_date=2026-99-31",
+        "unknown=1",
+    ]:
+        assert c.get(path + "?" + qs).status_code == 400
+    for resource in ("funds", "benchmarks"):
+        assert c.get(f"/api/v1/{resource}/bad-id/kline").status_code == 404
+
+    def query(period):
+        return c.get(
+            path, params={"period": period, "start_date": "2025-12-31", "end_date": "2026-12-31"}
+        ).json()["data"]
+
+    daily = query("day")
+    assert daily["status"] == "partial"
+    assert [x["date"] for x in daily["bars"]] == ["2025-12-31", "2026-01-02", "2026-01-05"]
+    assert daily["bars"][0]["volume"] == "0.00" and daily["bars"][-1]["volume"] is None
+    assert query("week")["bars"][0] == dict(
+        period_start="2025-12-31",
+        date="2026-01-02",
+        open="11.0000",
+        high="15.0000",
+        low="9.0000",
+        close="13.0000",
+        volume="125.00",
+    )
+    monthly = query("month")["bars"]
+    assert len(monthly) == 2 and monthly[1]["volume"] is None
+    assert monthly[1]["low"] == "8.0000" and monthly[1]["close"] == "10.0000"
+    empty = c.get(path + "?start_date=2026-02-02&end_date=2026-02-02").json()["data"]
+    assert empty["bars"] == [] and empty["status"] == "unavailable"
+    etf = c.get("/api/v1/funds/demo-04/kline?start_date=2026-12-18&end_date=2026-12-18").json()["data"]
+    assert etf["status"] == "ready" and etf["instrument_type"] == "etf"
+    assert len(etf["bars"]) == 1 and etf["bars"][0]["close"] == "1.5270"
+
+
+def test_new_nav_retains_external_metrics_and_versions(service, monkeypatch):
+    from datetime import date
+
+    from app.models import Attribution, Nav, Snapshot
+    from app.seed import DEMO_DAY
+
+    day = date(2026, 12, 21)
+    monkeypatch.setattr(operations, "shanghai_today", lambda: day)
+    monkeypatch.setenv("SCORING_VERSION", "configured-score")
+    monkeypatch.setenv("ATTRIBUTION_MODEL_VERSION", "configured-attribution")
+    client = login_as(service, "admin")
+
+    def get(fund, tab):
+        response = client.get(f"/api/v1/funds/{fund}/{tab}")
+        assert response.status_code == 200
+        return response.json()["data"]
+
+    assert get("demo-01", "attribution")["model_version"] == "demo-attribution-v1"
+    with service.state.db.begin() as db:
+        db.get(Attribution, ("demo-01", date(2025, 12, 18), DEMO_DAY)).model_version = None
+        for key in ("demo-01", "demo-05"):
+            snap = db.get(Snapshot, key)
+            snap.metrics = {
+                **snap.metrics,
+                "sharpe": 1.234567,
+                "peer_percentile": 0,
+                "calmar": "999.123456",
+            }
+            snap.risk_3y = {**snap.risk_3y, "sharpe": "2.000000", "extra": "external"}
+            snap.radar = {
+                "return": "82.00",
+                "defense": "55.00",
+                "stability": "79.00",
+                "size": "0.00",
+                "experience": "69.00",
+            }
+            snap.peer_count = 32
+            snap.peer_category = "测试同类"
+            snap.scoring_version = "actual-23" if key == "demo-01" else None
+            snap.external_as_of_date = DEMO_DAY
+            db.add(Nav(fund_id=key, nav_date=day, unit_nav="1.65", adjusted_nav="1.65"))
+    assert get("demo-01", "attribution")["model_version"] == "configured-attribution"
+    for job_type in ("sync", "recompute"):
+        result = client.post("/api/v1/sync-jobs", json={"job_type": job_type}).json()["data"]
+        task = client.get("/api/v1/sync-jobs/" + result["job_id"]).json()["data"]
+        assert task["status"] == "succeeded" and task["data_date"] == day.isoformat()
+        for key in ("demo-01", "demo-05"):
+            profile = get(key, "portrait")
+            overview = profile["overview"]
+            assert overview["scoring_version"] == (
+                "actual-23" if key == "demo-01" else "configured-score"
+            )
+            assert overview["external_as_of_date"] == DEMO_DAY.isoformat()
+            assert overview["peer_percentile"] == "0.000000" and overview["peer_count"] == 32
+            assert [x["score"] for x in overview["radar"]] == [
+                "82.00",
+                "55.00",
+                "79.00",
+                "0.00",
+                "69.00",
+            ]
+            assert profile["profile"]["fund"]["nav_date"] == day.isoformat()
+            assert profile["profile"]["metrics"]["sharpe"] == "1.234567"
+            assert profile["performance"]["metrics"]["calmar"] != "999.123456"
+            assert get(key, "performance?metric_period=3y")["metrics"]["sharpe"] == "2.000000"
+            with service.state.db() as db:
+                saved = db.get(Snapshot, key)
+                assert saved.risk_3y["extra"] == "external"
+                assert saved.metrics["sharpe"] == 1.234567 and saved.metrics["peer_percentile"] == 0
+    assert get("demo-05", "performance")["metrics"]["max_drawdown"] is None
+    assert get("demo-01", "attribution")["model_version"] is None

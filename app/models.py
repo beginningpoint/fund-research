@@ -96,6 +96,7 @@ class Fund(Base):
     company_id = C(ID, FK("fund_company.company_id"))
     benchmark_id = C(ID, FK("benchmark.benchmark_id"))
     fund_type = C(String(24), index=True)
+    is_listed_etf = C(Boolean, comment="是否场内 ETF，NULL 表示未确认")
     risk_level = C(String(2))
     established_date = C(Date)
     management_fee_rate = C(RATE)
@@ -146,6 +147,24 @@ class Quote(Base):
     __table_args__ = (CheckConstraint("close > 0"),)
 
 
+class ETFQuote(Base):
+    """Exchange prices, stored independently of the daily fund NAV."""
+
+    __tablename__ = "etf_quote"
+    fund_id = fund_key(True)
+    trade_date = C(Date, primary_key=True)
+    open_price = C(PRICE, nullable=False)
+    high = C(PRICE, nullable=False)
+    low = C(PRICE, nullable=False)
+    close = C(PRICE, nullable=False)
+    volume = C(Numeric(22, 2))
+    __table_args__ = (
+        CheckConstraint("low > 0 AND low <= open_price AND open_price <= high"),
+        CheckConstraint("low <= close AND close <= high"),
+        CheckConstraint("volume >= 0"),
+    )
+
+
 class Size(Base):
     __tablename__ = "fund_size"
     fund_id = fund_key(True)
@@ -181,6 +200,8 @@ class Snapshot(Base):
     radar = C(JSON, nullable=False, default=dict)
     peer_category = C(String(80))
     peer_count = C(Integer)
+    scoring_version = C(String(80))
+    external_as_of_date = C(Date, comment="数据组提供的外部指标日期，不随净值刷新")
     __table_args__ = (CheckConstraint("max_drawdown >= 0 AND latest_size_cny >= 0"),)
 
 
@@ -213,6 +234,7 @@ class Attribution(Base):
     period_start = C(Date, primary_key=True)
     period_end = C(Date, primary_key=True)
     model_name = C(String(128), nullable=False)
+    model_version = C(String(80))
     selection_score = C(RATE)
     timing_score = C(RATE)
     style_exposures = C(JSON, nullable=False, default=list)

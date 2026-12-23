@@ -6,7 +6,7 @@ from decimal import Decimal
 from fastapi import APIRouter, Request
 from sqlalchemy import select
 
-from .common import DB, Actor, Page, fmt, meta, publication, serialize
+from .common import DB, Page, ResearchReader, fmt, meta, publication, serialize
 from .models import Company, Fund, Manager, Snapshot, Tenure
 
 router = APIRouter()
@@ -56,7 +56,7 @@ def directory(rows, opts, paging):
 
 
 @router.get("/companies")
-def companies(db: DB, user: Actor, request: Request, paging: Page):
+def companies(db: DB, user: ResearchReader, request: Request, paging: Page):
     opts = request.state.filters
     term = opts.get("performance_period", "1y")
     day = publication(db)
@@ -111,7 +111,7 @@ def companies(db: DB, user: Actor, request: Request, paging: Page):
 
 
 @router.get("/managers")
-def managers(db: DB, user: Actor, request: Request, paging: Page):
+def managers(db: DB, user: ResearchReader, request: Request, paging: Page):
     day = publication(db)
     tenures = defaultdict(list)
     for t in db.scalars(select(Tenure).order_by(Tenure.start_date, Tenure.fund_id)):

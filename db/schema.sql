@@ -95,6 +95,7 @@ CREATE TABLE fund (
 	company_id VARCHAR(64),
 	benchmark_id VARCHAR(64),
 	fund_type VARCHAR(24),
+	is_listed_etf BOOL COMMENT '是否场内 ETF，NULL 表示未确认',
 	risk_level VARCHAR(2),
 	established_date DATE,
 	management_fee_rate NUMERIC(20, 10),
@@ -186,6 +187,21 @@ CREATE TABLE diagnosis_cache (
 	FOREIGN KEY(fund_id) REFERENCES fund (fund_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+CREATE TABLE etf_quote (
+	fund_id VARCHAR(64) NOT NULL,
+	trade_date DATE NOT NULL,
+	open_price NUMERIC(20, 8) NOT NULL,
+	high NUMERIC(20, 8) NOT NULL,
+	low NUMERIC(20, 8) NOT NULL,
+	close NUMERIC(20, 8) NOT NULL,
+	volume NUMERIC(22, 2),
+	PRIMARY KEY (fund_id, trade_date),
+	CHECK (low > 0 AND low <= open_price AND open_price <= high),
+	CHECK (low <= close AND close <= high),
+	CHECK (volume >= 0),
+	FOREIGN KEY(fund_id) REFERENCES fund (fund_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 CREATE TABLE fund_alert (
 	alert_id VARCHAR(64) NOT NULL,
 	rule_id VARCHAR(64) NOT NULL,
@@ -212,6 +228,7 @@ CREATE TABLE fund_attribution (
 	period_start DATE NOT NULL,
 	period_end DATE NOT NULL,
 	model_name VARCHAR(128) NOT NULL,
+	model_version VARCHAR(80),
 	selection_score NUMERIC(20, 10),
 	timing_score NUMERIC(20, 10),
 	style_exposures JSON NOT NULL,
@@ -265,6 +282,8 @@ CREATE TABLE fund_snapshot (
 	radar JSON NOT NULL,
 	peer_category VARCHAR(80),
 	peer_count INTEGER,
+	scoring_version VARCHAR(80),
+	external_as_of_date DATE COMMENT '数据组提供的外部指标日期，不随净值刷新',
 	PRIMARY KEY (fund_id),
 	CHECK (max_drawdown >= 0 AND latest_size_cny >= 0),
 	FOREIGN KEY(fund_id) REFERENCES fund (fund_id)

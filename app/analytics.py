@@ -150,7 +150,7 @@ def refresh(db, fund, day):
     rows = db.scalars(
         select(Nav).filter_by(fund_id=fund.fund_id).where(Nav.nav_date <= day).order_by(Nav.nav_date)
     ).all()
-    snap = db.get(Snapshot, fund.fund_id)
+    snap = db.get(Snapshot, fund.fund_id, with_for_update=True)
     if not snap:
         snap = Snapshot(fund_id=fund.fund_id)
         db.add(snap)
@@ -168,9 +168,6 @@ def refresh(db, fund, day):
     snap.nav_date = rows[-1].nav_date if rows else None
     snap.unit_nav = rows[-1].unit_nav if rows else None
     snap.daily_return = rows[-1].adjusted_nav / rows[-2].adjusted_nav - 1 if len(rows) > 1 else None
-    if snap.period_end != snap.nav_date:
-        snap.metrics, snap.radar, snap.risk_3y = {}, {}, {}
-        snap.peer_count = None
     fixed = trailing(rows) if rows else {"return_" + key: None for key in TERMS}
     for key, value in fixed.items():
         setattr(snap, key, D(value) if value is not None else None)
@@ -189,29 +186,35 @@ def refresh(db, fund, day):
         risk_window = coverage(day, key, RISK_FIELDS, selected, target, day, full, fund.benchmark_id)
         windows["risk_" + key] = risk_window
         drawdown = D(stats["max_drawdown"]) if full else None
+        previous = snap.metrics if key == "1y" else snap.risk_3y
+        # Replace only our calculated fields, even when this window is incomplete.
+        # Retain provider metrics without carrying forward stale local risk results.
+        external = {k: v for k, v in (previous or {}).items() if k not in LOCAL_RISK_KEYS}
+        merged = {**external, **stats, **fixed}
         if key == "1y":
             snap.period_start = selected[0].nav_date if selected else None
             snap.period_end = snap.nav_date
             snap.max_drawdown = drawdown
-            snap.metrics = {**(snap.metrics or {}), **stats, **fixed} if full else fixed
+            snap.metrics = merged
         else:
             snap.drawdown_3y = drawdown
-            snap.risk_3y = {**(snap.risk_3y or {}), **stats, **fixed} if full else fixed
+            snap.risk_3y = merged
     snap.windows = windows
 
 
 TERMS = {"1m": 1, "3m": 3, "6m": 6, "1y": 12, "3y": 36}
-RISK_FIELDS = [
-    "metrics." + name
-    for name in (
-        "annualized_return",
-        "annualized_volatility",
-        "max_drawdown",
-        "downside_risk",
-        "excess_return",
-        "calmar",
-    )
-]
+LOCAL_RISK_KEYS = (
+    "annualized_return",
+    "annualized_volatility",
+    "max_drawdown",
+    "downside_risk",
+    "excess_return",
+    "calmar",
+    "max_drawdown_date",
+    "recovery_date",
+    "recovery_status",
+)
+RISK_FIELDS = ["metrics." + name for name in LOCAL_RISK_KEYS]
 
 
 def baseline(rows, months):

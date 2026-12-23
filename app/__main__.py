@@ -8,12 +8,14 @@ from getpass import getpass
 from http.client import HTTPConnection, HTTPException
 
 import uvicorn
+from sqlalchemy import inspect
 from sqlalchemy.dialects import mysql
 from sqlalchemy.schema import CreateIndex, CreateTable
 
 from .common import hash_password
 from .db import Base, database, now
 from .main import ROOT, create_app
+from .migrate import upgrade
 from .models import Job, SyncState, User
 from .operations import log
 from .seed import initialize, seed
@@ -49,7 +51,7 @@ def is_research_service(port):
         spec = json.loads(response.read(4 * 1024 * 1024))
         return (
             spec["info"]["title"] == "智投顾 · 基金研究工作台"
-            and spec["info"]["version"] == "0.3.0"
+            and spec["info"]["version"] == "0.4.0"
             and spec["paths"]["/funds"]["get"]["operationId"] == "listFunds"
             and "/library-applications" in spec["paths"]
         )
@@ -89,6 +91,9 @@ def run_demo(requested_port):
             folder = ROOT / "runtime"
             folder.mkdir(exist_ok=True)
             factory = database("sqlite:///" + (folder / "demo-v03.sqlite").as_posix())
+            engine = factory.kw["bind"]
+            if inspect(engine).has_table("research_portfolio"):
+                upgrade(engine)
             seed(factory)
             config = uvicorn.Config(create_app(factory), host="127.0.0.1", port=port)
             print(f"演示模式：6 只模拟基金，非真实行情。接口文档 {url}", flush=True)

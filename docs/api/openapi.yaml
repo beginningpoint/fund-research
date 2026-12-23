@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 智投顾 · 基金研究工作台
-  version: 0.3.0
+  version: 0.4.0
   description: T4 基金研究后端。登录后使用会话 Cookie。金额为元，费率及收益使用比例小数，空值不等于零。指标定义与真实数据以数据组验收为准。
 servers:
 - url: /api/v1
@@ -20,6 +20,7 @@ tags:
 - name: 风险预警
 - name: 产品备选库
 - name: 待研组合
+- name: K 线行情
 security:
 - sessionCookie: []
 paths:
@@ -623,6 +624,8 @@ paths:
                         return_6m: '0.057920'
                         return_1y: '0.117522'
                         return_3y: '0.381429'
+                        is_listed_etf: false
+                        external_as_of_date: null
                       total: 1
                       page: 1
                       page_size: 20
@@ -856,6 +859,8 @@ paths:
                         return_6m: '0.057920'
                         return_1y: '0.117522'
                         return_3y: '0.381429'
+                        is_listed_etf: false
+                        external_as_of_date: null
                       subscription_status: open
                       redemption_status: open
                       tags:
@@ -1160,6 +1165,7 @@ paths:
                         - radar[2].score
                         - radar[3].score
                         - radar[4].score
+                      external_as_of_date: null
                     trace_id: 93f79794ec6f47159ba18301b346b148
                     timestamp: '2026-12-21T11:57:40.399346Z'
         '400':
@@ -1333,6 +1339,7 @@ paths:
                         drawdown: '0.000000'
                       - date: '2026-12-18'
                         drawdown: '0.000000'
+                      external_as_of_date: null
                     trace_id: f82b63e7dab345cca0e55c268476c994
                     timestamp: '2026-12-21T11:57:40.506964Z'
         '400':
@@ -1892,6 +1899,8 @@ paths:
                           return_6m: '0.057920'
                           return_1y: '0.117522'
                           return_3y: '0.381429'
+                          is_listed_etf: false
+                          external_as_of_date: null
                         note: 更新
                         created_at: '2026-12-21T11:57:40.686243Z'
                         updated_at: '2026-12-21T11:57:40.721079Z'
@@ -2101,6 +2110,8 @@ paths:
                         return_6m: '0.057920'
                         return_1y: '0.117522'
                         return_3y: '0.381429'
+                        is_listed_etf: false
+                        external_as_of_date: null
                       note: 跟踪
                       created_at: '2026-12-21T11:57:40.686243Z'
                       updated_at: '2026-12-21T11:57:40.685774Z'
@@ -3237,7 +3248,7 @@ paths:
       tags:
       - 基金研究
       summary: 公司检索及分类表现
-      description: 公司检索及分类表现
+      description: 公司检索及分类表现。研究员与管理员均可只读查询，不授予个人研究写权限。
       parameters:
       - name: page
         in: query
@@ -3461,7 +3472,7 @@ paths:
       tags:
       - 基金研究
       summary: 经理检索、在管基金与历史任职
-      description: 经理检索、在管基金与历史任职
+      description: 经理检索、在管基金与历史任职。研究员与管理员均可只读查询，不授予个人研究写权限。
       parameters:
       - name: page
         in: query
@@ -4416,6 +4427,8 @@ paths:
                           return_6m: '0.084930'
                           return_1y: '0.163427'
                           return_3y: '0.359847'
+                          is_listed_etf: true
+                          external_as_of_date: null
                         application_id: null
                         applicant_id: null
                         reviewer_id: null
@@ -4648,6 +4661,8 @@ paths:
                           return_6m: '0.057920'
                           return_1y: '0.117522'
                           return_3y: '0.381429'
+                          is_listed_etf: false
+                          external_as_of_date: null
                         application_id: 92cbb561b23d450aaa771d2e1124f018
                         applicant_id: demo-r1
                         reviewer_id: demo-admin
@@ -4858,6 +4873,8 @@ paths:
                         return_6m: '0.084930'
                         return_1y: '0.163427'
                         return_3y: '0.359847'
+                        is_listed_etf: true
+                        external_as_of_date: null
                       application_id: null
                       applicant_id: null
                       reviewer_id: null
@@ -5442,6 +5459,8 @@ paths:
                           return_6m: '0.057920'
                           return_1y: '0.117522'
                           return_3y: '0.381429'
+                          is_listed_etf: false
+                          external_as_of_date: null
                         metrics:
                           return_1m: '0.017830'
                           return_3m: '0.027612'
@@ -5617,6 +5636,8 @@ paths:
                           return_6m: null
                           return_1y: null
                           return_3y: null
+                          is_listed_etf: false
+                          external_as_of_date: null
                         metrics:
                           return_1m: '0.058688'
                           return_3m: null
@@ -6000,6 +6021,8 @@ paths:
                           return_6m: null
                           return_1y: null
                           return_3y: null
+                          is_listed_etf: false
+                          external_as_of_date: null
                         subscription_status: open
                         redemption_status: open
                         tags:
@@ -6417,6 +6440,7 @@ paths:
                           - radar[2].score
                           - radar[3].score
                           - radar[4].score
+                        external_as_of_date: null
                       performance:
                         period_start: '2026-11-09'
                         period_end: '2026-12-18'
@@ -6634,6 +6658,7 @@ paths:
                           drawdown: '0.000000'
                         - date: '2026-12-18'
                           drawdown: '0.000000'
+                        external_as_of_date: null
                       holdings:
                         report_date: null
                         top10_concentration: null
@@ -6732,7 +6757,7 @@ paths:
       tags:
       - 基金画像
       summary: 读取数据组发布的同日诊断缓存
-      description: 读取数据组发布的同日诊断缓存
+      description: 读取数据组发布的同日诊断缓存。研究员与管理员均可只读查询，不授予个人研究写权限。
       parameters:
       - name: fund_id
         required: true
@@ -6777,6 +6802,187 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-roles:
+      - researcher
+      - admin
+  /funds/{fund_id}/kline:
+    get:
+      operationId: getEtfKLine
+      tags:
+      - K 线行情
+      summary: 查询场内 ETF K 线
+      description: 仅场内 ETF，读取 etf_quote；其他产品或场内资格未知返回 unsupported，不从净值构造。日期成对、首尾包含，默认近 12 个月；不超过已发布日。未复权，按日、自然周或自然月聚合，在所选范围内升序。已入库记录的 OHLC 缺失或不合法时跳过整根柱；无有效柱为
+        unavailable。
+      parameters:
+      - name: fund_id
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+        example: demo-04
+        in: path
+      - name: period
+        required: false
+        schema:
+          type: string
+          enum:
+          - day
+          - week
+          - month
+          default: day
+        in: query
+      - name: start_date
+        required: false
+        schema:
+          type: string
+          format: date
+        in: query
+      - name: end_date
+        required: false
+        schema:
+          type: string
+          format: date
+        in: query
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KLineResponse'
+              examples:
+                synthetic:
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      instrument_type: etf
+                      instrument_id: demo-04
+                      name: 模拟小规模基金
+                      period: day
+                      start_date: '2026-12-18'
+                      end_date: '2026-12-18'
+                      bars:
+                      - period_start: '2026-12-18'
+                        date: '2026-12-18'
+                        open: '1.5300'
+                        high: '1.5440'
+                        low: '1.5210'
+                        close: '1.5270'
+                        volume: '240000.00'
+                      status: ready
+                      meta:
+                        data_date: '2026-12-18'
+                        as_of_date: '2026-12-18'
+                        data_status: ready
+                        snapshot_id: '2026-12-18T08:00:00.000000Z'
+                        missing_fields: []
+                        calculation_version: t4-local-v1
+                    trace_id: sample-kline-etf
+                    timestamp: '2026-12-18T08:01:00.000000Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-roles:
+      - researcher
+      - admin
+  /benchmarks/{benchmark_id}/kline:
+    get:
+      operationId: getBenchmarkKLine
+      tags:
+      - K 线行情
+      summary: 查询基准指数 K 线
+      description: 按基准 ID 读取 benchmark_quote，不把仅有收盘价的序列当作 K 线。日期成对、首尾包含，默认近 12 个月；不超过已发布日。未复权，按日、自然周或自然月聚合，在所选范围内升序。已入库记录的 OHLC 缺失或不合法时跳过整根柱；无有效柱为 unavailable。
+      parameters:
+      - name: benchmark_id
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+        example: b1
+        in: path
+      - name: period
+        required: false
+        schema:
+          type: string
+          enum:
+          - day
+          - week
+          - month
+          default: day
+        in: query
+      - name: start_date
+        required: false
+        schema:
+          type: string
+          format: date
+        in: query
+      - name: end_date
+        required: false
+        schema:
+          type: string
+          format: date
+        in: query
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KLineResponse'
+              examples:
+                synthetic:
+                  value:
+                    code: OK
+                    message: 成功
+                    data:
+                      instrument_type: benchmark
+                      instrument_id: b1
+                      name: 模拟市场基准
+                      period: day
+                      start_date: '2026-12-18'
+                      end_date: '2026-12-18'
+                      bars:
+                      - period_start: '2026-12-18'
+                        date: '2026-12-18'
+                        open: '3799.0000'
+                        high: '3806.0000'
+                        low: '3795.0000'
+                        close: '3800.0000'
+                        volume: '1218000.00'
+                      status: ready
+                      meta:
+                        data_date: '2026-12-18'
+                        as_of_date: '2026-12-18'
+                        data_status: ready
+                        snapshot_id: '2026-12-18T08:00:00.000000Z'
+                        missing_fields: []
+                        calculation_version: t4-local-v1
+                    trace_id: sample-kline-benchmark
+                    timestamp: '2026-12-18T08:01:00.000000Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
         '500':
           $ref: '#/components/responses/Error500'
         '503':
@@ -7101,6 +7307,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MetricWindow'
+        is_listed_etf:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: 仅 true 表示已确认为场内 ETF，可请求成交价 K 线。
+        external_as_of_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 数据组提供的外部指标所属日期，未提供时为 null，可能早于净值日期。
       required:
       - fund_id
       - fund_code
@@ -7138,6 +7355,8 @@ components:
       - has_alert
       - metrics
       - metric_windows
+      - is_listed_etf
+      - external_as_of_date
       additionalProperties: false
     Metrics:
       type: object
@@ -7635,6 +7854,13 @@ components:
           - type: string
             description: 真实五维评分版本
           - type: 'null'
+          description: 默认一年雷达评分版本，优先使用 fund_snapshot.scoring_version，其次 SCORING_VERSION；未知返回 null。
+        external_as_of_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 数据组提供的外部指标所属日期，未提供时为 null，可能早于净值日期。
       required:
       - meta
       - benchmark_id
@@ -7649,6 +7875,7 @@ components:
       - metric_windows
       - as_of_date
       - scoring_version
+      - external_as_of_date
       additionalProperties: false
     Performance:
       type: object
@@ -7739,6 +7966,12 @@ components:
           - 1y
           - 3y
           - custom
+        external_as_of_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 数据组提供的外部指标所属日期，未提供时为 null，可能早于净值日期。
       required:
       - meta
       - metrics
@@ -7749,6 +7982,7 @@ components:
       - metric_windows
       - as_of_date
       - metric_period
+      - external_as_of_date
       additionalProperties: false
     Holdings:
       type: object
@@ -7939,6 +8173,7 @@ components:
           - type: string
             description: 真实归因模型版本
           - type: 'null'
+          description: 匹配区间的归因模型版本，取 fund_attribution.model_version，其次 ATTRIBUTION_MODEL_VERSION；无对应归因记录时返回 null。
       required:
       - meta
       - model_name
@@ -10969,6 +11204,125 @@ components:
           example: 成功
         data:
           $ref: '#/components/schemas/Diagnosis'
+        trace_id:
+          type: string
+          minLength: 1
+          description: 排错追踪标识
+          example: sample-trace-001
+        timestamp:
+          type: string
+          format: date-time
+          description: 带时区的时间戳，示例 UTC；业务日期按 Asia/Shanghai
+          example: '2026-12-18T02:00:00Z'
+      required:
+      - code
+      - message
+      - data
+      - trace_id
+      - timestamp
+      additionalProperties: false
+    KLineBar:
+      type: object
+      properties:
+        period_start:
+          type: string
+          format: date
+        date:
+          type: string
+          format: date
+          description: 区间内最后一个交易日
+        open:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{4}$
+        high:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{4}$
+        low:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{4}$
+        close:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{4}$
+        volume:
+          anyOf:
+          - type: string
+            pattern: ^[0-9]+\.[0-9]{2}$
+          - type: 'null'
+          description: 成交量；存在缺失则整根柱为 null，不补零。
+      required:
+      - period_start
+      - date
+      - open
+      - high
+      - low
+      - close
+      - volume
+      additionalProperties: false
+    KLine:
+      type: object
+      properties:
+        instrument_type:
+          type: string
+          enum:
+          - etf
+          - benchmark
+        instrument_id:
+          type: string
+        name:
+          type: string
+        period:
+          type: string
+          enum:
+          - day
+          - week
+          - month
+        start_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        end_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        bars:
+          type: array
+          items:
+            $ref: '#/components/schemas/KLineBar'
+        meta:
+          $ref: '#/components/schemas/DataMeta'
+        status:
+          type: string
+          enum:
+          - ready
+          - partial
+          - unavailable
+          - unsupported
+      required:
+      - instrument_type
+      - instrument_id
+      - name
+      - period
+      - start_date
+      - end_date
+      - bars
+      - meta
+      - status
+      additionalProperties: false
+    KLineResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          const: OK
+          example: OK
+        message:
+          type: string
+          description: ''
+          example: 成功
+        data:
+          $ref: '#/components/schemas/KLine'
         trace_id:
           type: string
           minLength: 1

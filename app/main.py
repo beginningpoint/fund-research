@@ -17,6 +17,7 @@ from . import (
     comparison,
     directories,
     governance,
+    market,
     operations,
     portfolios,
     workflow,
@@ -49,7 +50,7 @@ def error(exc):
 def create_app(factory=None):
     app = FastAPI(
         title="基金研究工作台",
-        version="0.3.0",
+        version="0.4.0",
         default_response_class=Success,
         docs_url=None,
         redoc_url=None,
@@ -60,12 +61,15 @@ def create_app(factory=None):
     app.state.secure = os.getenv("SECURE_COOKIE", "0") == "1"
     origins = [
         x.strip()
-        for x in os.getenv("WEB_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",")
+        for x in os.getenv(
+            "WEB_ORIGINS",
+            "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:5176,http://localhost:5176",
+        ).split(",")
         if x.strip()
     ]
     if "*" in origins:
         raise RuntimeError("携带会话的访问需要明确来源")
-    for mod in (portfolios, directories, comparison, catalog, operations, workflow, governance):
+    for mod in (portfolios, directories, comparison, catalog, market, operations, workflow, governance):
         app.include_router(mod.router, prefix="/api/v1", dependencies=[Depends(check_query)])
 
     app.mount("/_swagger", StaticFiles(directory=ROOT / "static/swagger"), name="swagger")

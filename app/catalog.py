@@ -1,3 +1,4 @@
+import os
 from collections import defaultdict
 from datetime import date
 
@@ -23,6 +24,7 @@ from .common import (
     Page,
     Problem,
     Researcher,
+    ResearchReader,
     fmt,
     fund_or_404,
     meta,
@@ -164,6 +166,8 @@ def summaries(db, request, rows, term="1y"):
                     "complexity_reason",
                     "established_date",
                 ),
+                is_listed_etf=f.is_listed_etf,
+                external_as_of_date=s.external_as_of_date,
                 in_library=in_library is not None,
                 is_watched=w is not None,
                 has_alert=f.fund_id in alerts,
@@ -219,6 +223,8 @@ def funds(db: DB, user: Actor, paging: Page, request: Request):
 def metrics(request, values):
     fields = request.app.state.contract["components"]["schemas"]["Metrics"]["properties"]
     data = {k: values.get(k) for k in fields}
+    for key in ("sharpe", "peer_percentile"):
+        data[key] = fmt(data[key])
     data["recovery_status"] = data["recovery_status"] or "unknown"
     return data
 
@@ -302,14 +308,17 @@ def overview(
         **span(rows),
         as_of_date=publication(db),
         metric_windows=tab_windows(db, s, rows, request.state.filters),
-        scoring_version=None,
+        scoring_version=(s.scoring_version or os.getenv("SCORING_VERSION") or None)
+        if standard
+        else None,
+        external_as_of_date=s.external_as_of_date if standard else None,
         benchmark_id=f.benchmark_id,
         benchmark_name=benchmark.name if benchmark else None,
         series=series,
         radar=radar,
         peer_category=s.peer_category,
         peer_count=s.peer_count,
-        peer_percentile=(s.metrics or {}).get("peer_percentile") if standard else None,
+        peer_percentile=fmt((s.metrics or {}).get("peer_percentile")) if standard else None,
     )
     gaps = missing(data) + [f"radar[{i}].score" for i, r in enumerate(radar) if r["score"] is None]
     if not rows:
@@ -354,6 +363,7 @@ def performance(
         meta=meta(db, gaps, not rows),
         metrics=values,
         metric_period="custom" if start_date else term,
+        external_as_of_date=s.external_as_of_date if not start_date else None,
         metric_windows=tab_windows(db, s, rows, request.state.filters),
         as_of_date=publication(db),
         returns=matrix(rows, history[-1] if history else None),
@@ -441,7 +451,7 @@ def attribution(
     a = db.get(Attribution, (fund_id, rows[0].nav_date, rows[-1].nav_date)) if rows else None
     data = dict(
         model_name=a.model_name if a else None,
-        model_version=None,
+        model_version=(a.model_version or os.getenv("ATTRIBUTION_MODEL_VERSION") or None) if a else None,
         as_of_date=publication(db),
         metric_windows=[
             dict(
@@ -537,7 +547,7 @@ def portrait(fund_id: str, db: DB, user: Actor, request: Request):
 
 
 @router.get("/funds/{fund_id}/diagnosis")
-def diagnosis(fund_id: str, db: DB, user: Actor):
+def diagnosis(fund_id: str, db: DB, user: ResearchReader):
     fund_or_404(db, fund_id)
     day = publication(db)
     row = db.scalar(
