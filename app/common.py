@@ -103,8 +103,7 @@ def audit(db, user, action, resource, key, summary):
 
 
 def fund_or_404(db, key, lock=False):
-    q = select(Fund).filter_by(fund_id=key)
-    f = db.scalar(q.with_for_update() if lock else q)
+    f = db.get(Fund, key, with_for_update=True) if lock else db.get(Fund, key)
     if not f:
         raise Problem(404, "基金不存在")
     return f
@@ -137,12 +136,20 @@ def shanghai_today():
     return (now() + timedelta(hours=8)).date()
 
 
+def _publication_state(db):
+    # Keep this ORM object alive in this session only. Otherwise SQLAlchemy's
+    # weak identity map may reload it for every tab and metadata block.
+    state = db.get(SyncState, 1)
+    db.info["publication_state"] = state
+    return state
+
+
 def publication(db):
-    return db.get(SyncState, 1).data_date
+    return _publication_state(db).data_date
 
 
 def meta(db, missing=(), unavailable=False):
-    state = db.get(SyncState, 1)
+    state = _publication_state(db)
     day = state.data_date
     stamp = timestamp(state.last_success_at) if state.last_success_at else None
     return dict(

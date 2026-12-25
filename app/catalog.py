@@ -198,8 +198,13 @@ def summaries(db, request, rows, term="1y"):
 
 def fund_page(db, request, q, paging, watched=False):
     page, size = paging
-    total = db.scalar(select(func.count()).select_from(q.order_by(None).subquery()))
-    rows = db.execute(q.offset((page - 1) * size).limit(size)).all()
+    offset = (page - 1) * size
+    rows = db.execute(q.offset(offset).limit(size)).all()
+    # Only a short page with a known starting position proves the total.
+    if len(rows) < size and (rows or not offset):
+        total = offset + len(rows)
+    else:
+        total = db.scalar(select(func.count()).select_from(q.order_by(None).subquery()))
     term = period(db, request.state.filters)
     items = summaries(db, request, rows, term)
     out = dict(items=items, total=total, page=page, page_size=size)
@@ -215,7 +220,7 @@ def fund_page(db, request, q, paging, watched=False):
     return out
 
 
-@router.get("/funds")
+@router.get("/funds", response_model=dict)
 def funds(db: DB, user: Actor, paging: Page, request: Request):
     return fund_page(db, request, filtered(db, user, request.state.filters), paging)
 
@@ -231,8 +236,12 @@ def metrics(request, values):
 
 @router.get("/funds/{fund_id}")
 def profile(fund_id: str, db: DB, user: Actor, request: Request):
-    term = period(db, request.state.filters)
     rows = db.execute(joined(user).where(Fund.fund_id == fund_id)).all()
+    return _profile(db, request, rows)
+
+
+def _profile(db, request, rows):
+    term = period(db, request.state.filters)
     if not rows:
         raise Problem(404, "基金不存在")
     fund = summaries(db, request, rows, term)[0]
@@ -287,6 +296,21 @@ def span(rows):
     )
 
 
+def _series(db, request, fund_id, start, end):
+    # All three tabs in a portrait read exactly the same price window.
+    # Never share a series between requests, publication dates or funds.
+    period_key = request.state.filters.get("metric_period")
+    key = (fund_id, start, end, period_key)
+    cache = getattr(request.state, "series", None)
+    if cache is None:
+        cache = request.state.series = {}
+    if key not in cache:
+        f = fund_or_404(db, fund_id)
+        rows, quotes = window(db, f, start, end, period_key)
+        cache[key] = f, rows, quotes
+    return cache[key]
+
+
 @router.get("/funds/{fund_id}/overview")
 def overview(
     fund_id: str,
@@ -296,8 +320,7 @@ def overview(
     start_date: date | None = None,
     end_date: date | None = None,
 ):
-    f = fund_or_404(db, fund_id)
-    rows, quotes = window(db, f, start_date, end_date, request.state.filters.get("metric_period"))
+    f, rows, quotes = _series(db, request, fund_id, start_date, end_date)
     s = db.get(Snapshot, fund_id) or Snapshot()
     benchmark = db.get(Benchmark, f.benchmark_id) if f.benchmark_id else None
     dims = ["return", "defense", "stability", "size", "experience"]
@@ -337,21 +360,20 @@ def performance(
     start_date: date | None = None,
     end_date: date | None = None,
 ):
-    f = fund_or_404(db, fund_id)
-    rows, quotes = window(db, f, start_date, end_date, request.state.filters.get("metric_period"))
+    _, rows, quotes = _series(db, request, fund_id, start_date, end_date)
     s = db.get(Snapshot, fund_id) or Snapshot()
     term = period(db, request.state.filters)
-    stats, points = risk(rows, quotes)
+    stats, points = risk(rows, quotes, drawdown_only=not start_date)
     history = []
     if rows:
-        history = db.scalars(
-            select(Nav)
-            .filter_by(fund_id=fund_id)
-            .where(Nav.nav_date < rows[0].nav_date)
-            .order_by(Nav.nav_date)
-        ).all()
+        prior = select(Nav.nav_date, Nav.adjusted_nav).where(
+            Nav.fund_id == fund_id, Nav.nav_date < rows[0].nav_date
+        )
         if start_date:
+            history = db.execute(prior.order_by(Nav.nav_date)).all()
             stats.update(trailing(history + rows))
+        else:
+            history = db.execute(prior.order_by(Nav.nav_date.desc()).limit(1)).all()
     if not start_date:
         stats = (s.risk_3y if term == "3y" else s.metrics) or {}
     values = metrics(request, stats)
@@ -446,8 +468,7 @@ def attribution(
     start_date: date | None = None,
     end_date: date | None = None,
 ):
-    f = fund_or_404(db, fund_id)
-    rows, _ = window(db, f, start_date, end_date, request.state.filters.get("metric_period"))
+    _, rows, _ = _series(db, request, fund_id, start_date, end_date)
     a = db.get(Attribution, (fund_id, rows[0].nav_date, rows[-1].nav_date)) if rows else None
     data = dict(
         model_name=a.model_name if a else None,
@@ -534,10 +555,12 @@ def unwatch(fund_id: str, db: DB, user: Researcher):
     return dict(completed=True)
 
 
-@router.get("/funds/{fund_id}/portrait")
+@router.get("/funds/{fund_id}/portrait", response_model=dict)
 def portrait(fund_id: str, db: DB, user: Actor, request: Request):
+    # Keep Fund and Snapshot in this session's weak identity map for all tabs.
+    rows = db.execute(joined(user).where(Fund.fund_id == fund_id)).all()
     return dict(
-        profile=profile(fund_id, db, user, request),
+        profile=_profile(db, request, rows),
         overview=overview(fund_id, db, user, request),
         performance=performance(fund_id, db, user, request),
         holdings=holdings(fund_id, db, user),

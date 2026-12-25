@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal as D
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from .common import VERSION, Problem, fmt, publication
 from .models import Nav, Quote, Size, Snapshot
@@ -27,15 +27,32 @@ def window(db, fund, start, end, period=None):
     if not day:
         return [], {}
     stop = min(day, end or day)
-    rows = db.scalars(
-        select(Nav).filter_by(fund_id=fund.fund_id).where(Nav.nav_date <= stop).order_by(Nav.nav_date)
-    ).all()
+    query = select(Nav.nav_date, Nav.adjusted_nav).where(
+        Nav.fund_id == fund.fund_id, Nav.nav_date <= stop
+    )
+    if not start:
+        # Anchor to the fund's last available NAV, not the publication date.
+        # Include the last trading day at/before the cutoff even across a gap.
+        last = db.scalar(
+            select(func.max(Nav.nav_date)).where(Nav.fund_id == fund.fund_id, Nav.nav_date <= stop)
+        )
+        if last is None:
+            return [], {}
+        cutoff = shift(last, -36 if period == "3y" else -12)
+        anchor = (
+            select(func.max(Nav.nav_date))
+            .where(Nav.fund_id == fund.fund_id, Nav.nav_date <= cutoff)
+            .correlate(None)
+            .scalar_subquery()
+        )
+        query = query.where(Nav.nav_date >= func.coalesce(anchor, cutoff))
+    else:
+        query = query.where(Nav.nav_date >= start)
+    rows = db.execute(query.order_by(Nav.nav_date)).all()
     if not rows:
         return [], {}
-    if not start:
-        start = baseline(rows, 36 if period == "3y" else 12)[0].nav_date
-    quotes = quote_map(db, fund.benchmark_id, start, stop)
-    return [n for n in rows if n.nav_date >= start], quotes
+    quotes = quote_map(db, fund.benchmark_id, start or rows[0].nav_date, stop)
+    return rows, quotes
 
 
 def quote_map(db, key, start, end):
@@ -70,7 +87,7 @@ def curve(rows, quotes):
     return result
 
 
-def risk(rows, quotes):
+def risk(rows, quotes, *, drawdown_only=False):
     if not rows:
         return {"recovery_status": "unknown"}, []
     peak = rows[0].adjusted_nav
@@ -90,6 +107,8 @@ def risk(rows, quotes):
         recovery_date=recovery.isoformat() if recovery else None,
         recovery_status="recovered" if recovery else ("not_recovered" if low_date else "unknown"),
     )
+    if drawdown_only:
+        return stats, points
     days = (rows[-1].nav_date - rows[0].nav_date).days
     if days:
         total = rows[-1].adjusted_nav / rows[0].adjusted_nav

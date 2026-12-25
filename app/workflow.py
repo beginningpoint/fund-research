@@ -49,15 +49,27 @@ def identity(user):
 
 @router.post("/auth/login")
 def login(body: Login, request: Request, response: Response, db: DB):
+    # Password verification is CPU-bound. Release the read connection before doing it.
+    with request.app.state.db() as lookup:
+        candidate = lookup.scalar(select(User).filter_by(username=body.username))
+    if not matches(candidate, body.password):
+        raise Problem(401, "用户名或密码不正确")
+
+    token = secrets.token_urlsafe(32)
+    previous = request.cookies.get("fund_session")
     with write(db):
-        user = db.scalar(select(User).filter_by(username=body.username))
-        if not matches(user, body.password):
+        # A rename, password change or deletion during verification invalidates this login.
+        user = db.get(User, candidate.user_id, with_for_update=True)
+        if not user or user.username != candidate.username or user.password_hash != candidate.password_hash:
             raise Problem(401, "用户名或密码不正确")
-        token = secrets.token_urlsafe(32)
-        old = digest(request.cookies.get("fund_session", ""))
-        db.execute(
-            delete(SessionToken).where((SessionToken.digest == old) | (SessionToken.expires_at <= now()))
-        )
+        if previous:
+            db.execute(delete(SessionToken).filter_by(digest=digest(previous)))
+        # Avoid a range DELETE (InnoDB gap locks) on every new session.
+        expired = db.scalars(
+            select(SessionToken.digest).where(SessionToken.expires_at <= now()).limit(100)
+        ).all()
+        if expired:
+            db.execute(delete(SessionToken).where(SessionToken.digest.in_(expired)))
         db.add(
             SessionToken(
                 digest=digest(token), user_id=user.user_id, expires_at=now() + timedelta(hours=8)
